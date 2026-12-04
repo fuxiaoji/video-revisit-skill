@@ -9,6 +9,9 @@ The bundled `score.py` recomputes counts and standardized costs from released re
 ```sh
 python benchmarks/score.py benchmarks/independent42.csv --planned 42
 python benchmarks/score.py benchmarks/trace42.csv --planned 42
+python benchmarks/score.py benchmarks/replication72.csv --planned 72
 ```
+
+The prospective replication froze 72 questions from 24 new sources. All five arms returned paired receipts for 69 questions, with one source omitted under the expense cap. JointHD D answered 41, video-understander 44, and uniform 48 answered 49 on those 69. JointHD D had 68.0% lower standardized cost than video-understander, while uniform 48 was more accurate at higher cost.
 
 For a new portable run with a configured paid provider, prepare a JSON list of rows with `id`, `source`, `video`, `question`, `options`, and `answer`. Run `python benchmarks/run_panel.py panel.json results.csv --cache eval-cache --profile balanced --limit 20`. This uses the same CLI as a normal user. The limit is required, and the CSV and request cache let a repeated command resume. Choose a separate `fast` run to compare the package profiles. This portable workflow is distinct from the frozen paper reference.
