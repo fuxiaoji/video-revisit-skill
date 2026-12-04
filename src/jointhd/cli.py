@@ -10,9 +10,10 @@ import av
 import httpx
 
 from .index import build
-from .media import write_json
+from .media import identity, write_json
 from .provider import answer
 from .reader import build_pack
+from .reference import build_reference
 
 
 def parser():
@@ -34,10 +35,16 @@ def parser():
             sub.add_argument('--start',type=float,required=True)
             sub.add_argument('--end',type=float,required=True)
             sub.add_argument('--question',default='Describe the visible evidence in this specific time window.')
-        sub.add_argument('--profile',choices=['fast','balanced'],default='balanced')
+        sub.add_argument('--profile',choices=['fast','balanced','quality','research-repro'],default='balanced')
+        sub.add_argument('--reference-state',type=Path,help='Frozen paper index and first page prepared from this video')
+        sub.add_argument('--reference-checkout',type=Path,default=os.environ.get('JOINTHD_V5'),help='Prepare paper state using a V5 checkout')
+        sub.add_argument('--choices-json',default='[]',help='Optional answer choices for the paper profile')
+        sub.add_argument('--reference-tier',choices=['fast','balanced','quality'],default='quality')
+        sub.add_argument('--expansion',choices=['gain','focused','uniform'],default='gain')
+        sub.add_argument('--additions',type=int,choices=[8,16],default=16)
         sub.add_argument('--context',default='',help='Optional earlier conversation context')
         sub.add_argument('--answer',action='store_true',help='Explicitly send the pack to a configured vision API')
-        sub.add_argument('--max-tokens',type=int,default=400)
+        sub.add_argument('--max-tokens',type=int)
         sub.add_argument('--output',type=Path,help='Save the JSON result and any provider receipt')
     return p
 
@@ -45,6 +52,30 @@ def parser():
 def execute(args):
     began = time.perf_counter()
     cache = args.cache.expanduser().resolve()
+    if args.command!='inspect' and (getattr(args,'profile',None)=='research-repro' or getattr(args,'reference_state',None)):
+        if not args.reference_state:
+            if not args.reference_checkout:
+                raise ValueError('Use --reference-state or configure a V5 checkout for the research profile')
+            from .research_adapter import prepare
+            from .reader import PROMPTS
+            question=getattr(args,'question',PROMPTS.get(args.command,''))
+            args.reference_state=prepare(args.video,question,json.loads(args.choices_json),args.reference_checkout,cache,
+                                         summary=args.command=='summarize',context=args.context)
+        tier=args.reference_tier if args.profile=='research-repro' else args.profile
+        size=args.additions if tier=='quality' else 0
+        state_key=identity(args.reference_state)
+        result=build_reference(args.video,args.reference_state,cache/'reference'/(state_key),
+                               args.expansion,size,tier=tier)
+        if getattr(args,'question',result['question'])!=result['question']:
+            raise ValueError('This reference state was generated for a different question')
+        if args.answer:
+            result['receipt']=answer(result,cache,args.max_tokens or (570 if args.command=='summarize' else 152))
+            result['api_calls']=result['receipt']['api_calls']
+        result['end_to_end_seconds']=time.perf_counter()-began
+        result['reference_state']=str(args.reference_state)
+        if args.output:
+            write_json(args.output,result)
+        return result
     path, root, data, reused, index_s = build(args.video,cache,samples=args.samples,clip=args.clip,notes=args.notes,ocr=args.ocr)
     common = {'media':str(path),'index':str(root/'index.json'),'video_sha256':data['sha256'],
               'duration_s':data['duration_s'],'observations':len(data['observations']),
@@ -53,10 +84,10 @@ def execute(args):
         result = {**common,'api_calls':0}
     else:
         region = (args.start,args.end) if args.command=='inspect' else None
-        pack, pack_s = build_pack(path,root,data,args.command,getattr(args,'question',''),args.profile,args.context,region)
+        pack, pack_s = build_pack(path,root,data,args.command,getattr(args,'question',''),args.profile,args.context,region,args.additions)
         result = {**common,**pack,'pack_seconds':pack_s}
         if args.answer:
-            result['receipt'] = answer(pack,cache,args.max_tokens)
+            result['receipt'] = answer(pack,cache,args.max_tokens or 400)
             result['api_calls'] = result['receipt']['api_calls']
     result['end_to_end_seconds'] = time.perf_counter()-began
     if getattr(args,'output',None):

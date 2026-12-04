@@ -4,16 +4,32 @@ Understand a long video with one image, a compact time trace, and original frame
 
 ![JointHD evidence flow](docs/flow.svg)
 
-On a 42-question, 14-video research panel, frozen JointHD D and the matched video-understander baseline each answered 26 questions correctly. JointHD D used **69.8% fewer billed input tokens** and **65.2% less standardized cloud cost** with the same DeepSeek Flash reader. See [the evaluation](benchmarks/README.md) for the dataset, controls, and scope. The installable CLI exposes the same evidence representation with a portable sampling and localization policy.
+On 42 questions from 14 videos, frozen JointHD D and the matched upstream Skill each answered 26 correctly. D used **69.8% fewer input tokens** and **65.2% less standardized API cost**. The progressive tier preserves the first page and adds frames for previously unrepresented observations. On the separate 72-question development panel, it answered 46 correctly, compared with 44 for a same-size even addition and 42 for frozen D. See [the evaluation](benchmarks/README.md) for measured uniform controls and limits.
 
 ```sh
 python -m pip install .
 jointhd summarize lecture.mp4
 jointhd ask lecture.mp4 "Where did the instructor explain why the experiment failed?"
+jointhd ask lecture.mp4 "Which two procedures are demonstrated?" --profile quality
 jointhd inspect lecture.mp4 --start 360 --end 370
 ```
 
 The default returns local JPEG or PNG paths and timestamped text for your current agent. For example, summarize a full lecture and ask a follow-up, then retrieve the original frame at the cited time. See the [verified demo](examples/README.md) and [中文说明](README.zh-CN.md).
+
+In the installed demo, a 31-minute video produced a two-page dictionary and a trace including `08:30–08:55 G06 ×3` and `10:00–11:04 G05 ×6`. The follow-up located a cat next to the yoga mat at 636 seconds. JointHD returned the original 1280×720 frame at 636.503 seconds with a local command.
+
+### Evidence tiers
+
+- `fast` returns one page and compact measured text.
+- `balanced` includes a trace of which scene anchor each observation matches.
+- `quality` keeps the base JPEG and adds a page of up to 16 observed frames. Choose `--additions 8` for a smaller search. Both observed sizes can have the same image-token cost when the provider bills by image dimensions.
+- `research-repro` uses the same V6 selection, exact-PTS renderer and trace serializer as the paper. A frozen reference state supplies the V5 base JPEG, aligned feature index and measured text. Without a state, point `--reference-checkout` at the original V5 implementation and configure its local dependencies to prepare one from the source video.
+
+```sh
+jointhd ask lecture.mp4 "QUESTION" --profile research-repro --reference-state reference-state.json
+```
+
+Add `--reference-tier fast` or `--reference-tier balanced` to match the single-page paper request. The portable profiles use a simpler base index and are distinct from these exact research profiles. The reference-state exporter and examples stay local when they contain private media paths. The package does not distribute model weights or benchmark media.
 
 ## Install and use
 

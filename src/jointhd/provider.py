@@ -2,6 +2,7 @@
 import base64
 import hashlib
 import json
+import mimetypes
 import os
 from pathlib import Path
 import sqlite3
@@ -11,6 +12,8 @@ import httpx
 
 
 def make_prompt(pack):
+    if 'prompt' in pack:
+        return pack['prompt']
     sections = ['Use only supported observations. Give a concise answer and cite observed time ranges. '
                 'State missing evidence when necessary. Reply in the language of the question.',pack['text']]
     if pack['context']:
@@ -43,9 +46,11 @@ def answer(pack, cache, max_tokens=400):
         raise ValueError('Set JOINTHD_API_BASE, JOINTHD_MODEL and JOINTHD_API_KEY to use --answer')
     endpoint = url if url.endswith('/chat/completions') else url+'/chat/completions'
     content = [{'type':'text','text':make_prompt(pack)}]
-    detail = os.environ.get('JOINTHD_IMAGE_DETAIL')
+    research_deepseek = pack['profile']=='research-repro' and model in ('deepseek-flash','deepseek-v4-flash')
+    detail = os.environ.get('JOINTHD_IMAGE_DETAIL') or ('original' if research_deepseek else None)
     for image in pack['images']:
-        item = {'url':'data:image/jpeg;base64,'+base64.b64encode(Path(image).read_bytes()).decode()}
+        image_type = mimetypes.guess_type(image)[0] or 'image/jpeg'
+        item = {'url':f'data:{image_type};base64,'+base64.b64encode(Path(image).read_bytes()).decode()}
         if detail:
             item['detail'] = detail
         content.append({'type':'image_url','image_url':item})
@@ -55,6 +60,10 @@ def answer(pack, cache, max_tokens=400):
     payload = {'model':model,'messages':[{'role':'user','content':content}],limit_field:max_tokens}
     if os.environ.get('JOINTHD_THINKING_DISABLED')=='1':
         payload['thinking'] = {'type':'disabled'}
+    if research_deepseek:
+        payload['response_format']={'type':'json_object'}
+        payload['temperature']=0
+        payload['thinking']={'type':'disabled'}
     key = hashlib.sha256(json.dumps([endpoint,payload],sort_keys=True,ensure_ascii=False).encode()).hexdigest()
     cache.mkdir(parents=True,exist_ok=True)
     with sqlite3.connect(cache/'answers.sqlite3',timeout=90) as db:

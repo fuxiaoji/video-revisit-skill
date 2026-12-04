@@ -8,6 +8,7 @@ import numpy as np
 
 from .media import contact_page, read_at, read_json, seconds, write_json
 from .timeline import assign, compact_trajectory, encode_runs, length_estimate, stamp
+from .progressive import page as extra_page,sample_jpegs,select_extra,trace as extended_trace
 
 
 PROMPTS = {
@@ -60,15 +61,16 @@ def changed_box(frames):
     return (a,b,a+.45,b+.45)
 
 
-def build_pack(path, root, info, kind, question='', profile='balanced', context='', window=None):
+def build_pack(path,root,info,kind,question='',profile='balanced',context='',window=None,additions=16):
     started = time.perf_counter()
     prompt = PROMPTS.get(kind,question)
-    output = root/'packs'/sha256(repr((2,kind,prompt,profile,context,window)).encode()).hexdigest()[:20]
+    output = root/'packs'/sha256(repr((3,kind,prompt,profile,context,window,additions)).encode()).hexdigest()[:20]
     receipt = output/'pack.json'
     if receipt.is_file():
         return read_json(receipt), time.perf_counter()-started
     samples = info['observations']
     duration = info['duration_s']
+    supplement=None
     if kind == 'inspect':
         start,end = window
         if not 0<=start<end<=duration:
@@ -116,7 +118,7 @@ def build_pack(path, root, info, kind, question='', profile='balanced', context=
         anchor_feature = np.asarray([r['feature'] for r in anchors],dtype=np.float32)
         timeline = None
         blocks = ['One row-major contact page of real observations. Time labels are seconds from the beginning.']
-        if profile == 'balanced':
+        if profile in ('balanced','quality'):
             threshold = .85 if info['repr']=='clip' else .90
             codes, _, scores = assign(feature,anchor_feature,threshold)
             observations = [{**{k:r[k] for k in ('pts','seconds')},
@@ -126,6 +128,7 @@ def build_pack(path, root, info, kind, question='', profile='balanced', context=
             runs,gaps = encode_runs([r['pts'] for r in observations],[r['code'] for r in observations],
                                     max(1,round(2.35*info['sample_step_s']/tick)))
             data = {'dictionary':dictionary,'duration_s':duration,'observations':observations,'runs':runs,'gaps':gaps,
+                    'threshold':threshold,'sample_step_s':info['sample_step_s'],
                     'time_base':info['time_base'],'origin_pts':info['origin_pts'],'source_sha256':info['sha256']}
             query = terms(prompt)
             rel = np.zeros(len(samples))
@@ -133,8 +136,19 @@ def build_pack(path, root, info, kind, question='', profile='balanced', context=
                 k = len(query & terms(n['text']))
                 if k:
                     rel[np.argmin([abs(r['seconds']-n['start']) for r in samples])] += k
-            text, selected = compact_trajectory(data, rel, 155, short=True,
-                                                spread=kind in PROMPTS or not rel.any())
+            notes = text_notes(info['notes'],prompt,duration,92)
+            if profile=='quality' and len(samples)>len(dictionary):
+                target=min(additions,len(samples)-len(dictionary))
+                pts=np.array([s['pts'] for s in samples])
+                ocr=[{'pts':int(round(n['start']/tick))+info['origin_pts'],'text':n['text'],'confidence':1.}
+                     for n in info['notes'] if n['kind']=='ocr']
+                data=select_extra(feature,pts,data,ocr,target,'gain')
+                frames=sample_jpegs(path,[r['pts'] for r in data['added']],root/'exact-frames')
+                supplement=extra_page(data['added'],frames,output/'expansion.jpg')
+                text,selected=extended_trace(data,rel,spread=kind in PROMPTS or not rel.any())
+                display_times.extend(data['added'])
+            else:
+                text,selected=compact_trajectory(data,rel,155,short=True,spread=kind in PROMPTS or not rel.any())
             timeline = output/'timeline.json'
             write_json(timeline,{**data,'sent_run_indices':selected})
             blocks.append(text)
@@ -145,7 +159,7 @@ def build_pack(path, root, info, kind, question='', profile='balanced', context=
     page = output/'page.jpg'
     contact_page(tiles,page)
     result = {'command':kind,'profile':profile,'video_sha256':info['sha256'],'duration_s':duration,
-              'visual_features':info['repr'],'images':[str(page)],'evidence':display_times,
+              'visual_features':info['repr'],'images':[str(page)]+([supplement] if supplement else []),'evidence':display_times,
               'timeline':str(timeline) if timeline else None,'text':text,'question':prompt,'context':context,
               'api_calls':0,'build_seconds':time.perf_counter()-started}
     write_json(receipt,result)

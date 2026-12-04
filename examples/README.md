@@ -13,3 +13,7 @@ Use the actual support time returned in the summary or follow-up for the final c
 ## Verified host example
 
 In a 31-minute yoga video, a Codex host using the installed CLI summarized the progression from seated warm-up to standing flow and floor work. A follow-up requested visible details. The host opened an original-resolution frame at **636.503 s** and verified a gray cat, then opened another at **1393.492 s** to confirm a reclining stretch. The first local overview took 11.8 s and a warm summary pack took 0.8 s in this run. The CLI made zero additional model calls in host mode. The host's own API usage and latency are separate.
+
+## Two-page research profile
+
+The installed research profile processed the same original from a cold cache. A later run used the explicit elapsed-seconds instruction and summarized standing poses, mat work, and the final title card. When asked what appeared by the mat at 636 seconds, it reported a cat and the instructor holding a standing pose with hands together. A local time-window request returned 1280×720 source frames including 636.503 seconds. The revised summary used 1,801 input tokens and the contextual follow-up used 1,794. Each used one model call. The local frame request used zero.

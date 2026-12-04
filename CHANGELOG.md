@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.2.0rc1
+
+- Added a two-page Quality profile. Its second page contains original frames chosen to represent previously unmatched observations.
+- Added the research-repro entry point for the three paper budget tiers, with frozen JPEG and prompt comparison.
+- Kept the portable Fast and Balanced profiles and original-frame time-window inspection.
+- Added a projected, 72-question development receipt table and a replay guide.
+
 ## 0.1.0rc2
 
 - Distributed fine trace records across video quarters for whole-video reading, with priority for the first and last quarters when space is limited.

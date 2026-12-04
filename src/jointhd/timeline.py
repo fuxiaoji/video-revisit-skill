@@ -76,13 +76,13 @@ def span(a,b):
     return stamp(a) if stamp(a)==stamp(b) else f'{stamp(a)}-{stamp(b)}'
 
 
-def compact_trajectory(data,relevance,budget,short=False,spread=False):
+def compact_trajectory(data,relevance,budget,short=False,spread=False,anchor_label=None):
     t=np.asarray([v['seconds'] for v in data['observations']])
     codes=[v['code'] for v in data['observations']]
     slots=[r['slot'] for r in data['dictionary']]
     anchor_map=(f"G01–G{len(slots):02d} label cells 1–{len(slots)} in row order" if slots==list(range(1,len(slots)+1))
                 else 'Row-major cell IDs '+ ' '.join(f"{r['code']}={r['slot']}" for r in data['dictionary']))
-    heading=f"{anchor_map}. Codes mean visually similar samples only. '?' is unmatched. They do not establish continuous states or identify or count events."
+    heading=f"{anchor_label or anchor_map}. Codes mean visually similar samples only. '?' is unmatched. They do not establish continuous states or identify or count events."
     edges=np.linspace(0,data['duration_s'],4 if short else 5)
     broad=[]
     for left,right in zip(edges,edges[1:]):
