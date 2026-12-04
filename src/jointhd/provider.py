@@ -24,7 +24,8 @@ def receipt_cost(usage):
     if not usage or not all(k in os.environ for k in keys):
         return None
     price_input, price_output = [float(os.environ[k]) for k in keys]
-    hits = usage.get('prompt_cache_hit_tokens',usage.get('prompt_tokens_details',{}).get('cached_tokens',0)) or 0
+    details = usage.get('prompt_tokens_details') or {}
+    hits = usage.get('prompt_cache_hit_tokens',details.get('cached_tokens',0)) or 0
     hit_rate = float(os.environ.get('JOINTHD_CACHED_INPUT_PER_MILLION',price_input))
     prompt, completion = usage.get('prompt_tokens'), usage.get('completion_tokens')
     if prompt is None or completion is None:
