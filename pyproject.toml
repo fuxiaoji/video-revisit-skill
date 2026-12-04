@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jointhd-video"
+version = "0.1.0rc2"
+description = "Time-addressable evidence packs for long-video agents"
+readme = "README.md"
+license = {file = "LICENSE"}
+requires-python = ">=3.10"
+dependencies = ["av>=12", "numpy>=1.26", "pillow>=10", "httpx>=0.27"]
+
+[project.optional-dependencies]
+clip = ["onnxruntime>=1.18"]
+ocr = ["rapidocr-onnxruntime>=1.3"]
+test = ["pytest>=8"]
+
+[project.scripts]
+jointhd = "jointhd.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.data-files]
+"share/jointhd/skills/jointhd" = ["skills/jointhd/SKILL.md"]
