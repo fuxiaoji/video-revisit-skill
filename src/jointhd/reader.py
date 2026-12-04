@@ -34,6 +34,20 @@ def text_notes(notes, prompt, duration, token_budget):
     return '\n'.join(line for _,line in sorted(selected))
 
 
+def requested_time(question, duration):
+    """Resolve a single clock time to elapsed seconds for original-frame reading."""
+    times = set()
+    for clock in re.findall(r'(?<![\d:])(?:\d{1,2}:)?\d{1,3}:[0-5]\d(?:\.\d+)?(?![\d:])', question):
+        fields = [float(part) for part in clock.split(':')]
+        if len(fields) == 2 or fields[1] < 60:
+            times.add(sum(part * 60 ** i for i, part in enumerate(reversed(fields))))
+    if len(times) == 1:
+        point = times.pop()
+        if point <= duration:
+            return point
+    return None
+
+
 def local_plan(info, question):
     observations = info['observations']
     if len(observations)<5 or not re.search(r'\b(read|text|detail|screen|word|colour|color|action|tool|hand|step|sign|write|label|state)\b|细节|文字|颜色|步骤|操作|屏幕', question, re.I):
@@ -64,12 +78,16 @@ def changed_box(frames):
 def build_pack(path,root,info,kind,question='',profile='balanced',context='',window=None,additions=16):
     started = time.perf_counter()
     prompt = PROMPTS.get(kind,question)
-    output = root/'packs'/sha256(repr((3,kind,prompt,profile,context,window,additions)).encode()).hexdigest()[:20]
+    duration = info['duration_s']
+    target = requested_time(prompt, duration) if kind == 'ask' else None
+    pack_key = (3,kind,prompt,profile,context,window,additions)
+    if target is not None:
+        pack_key += ('clock-time', target)
+    output = root/'packs'/sha256(repr(pack_key).encode()).hexdigest()[:20]
     receipt = output/'pack.json'
     if receipt.is_file():
         return read_json(receipt), time.perf_counter()-started
     samples = info['observations']
-    duration = info['duration_s']
     supplement=None
     if kind == 'inspect':
         start,end = window
@@ -91,7 +109,9 @@ def build_pack(path,root,info,kind,question='',profile='balanced',context='',win
         timeline = None
         display_times = citations
     else:
-        local = local_plan(info,prompt) if kind=='ask' else None
+        local = target
+        if kind == 'ask' and local is None:
+            local = local_plan(info, prompt)
         target_count = 12 if local is not None else 16
         chosen = np.unique(np.rint(np.linspace(0,len(samples)-1,min(target_count,len(samples)))).astype(int)).tolist()
         anchors = [samples[i] for i in chosen]
@@ -105,12 +125,22 @@ def build_pack(path,root,info,kind,question='',profile='balanced',context='',win
         display_times = list(dictionary)
         if local is not None:
             lo,hi = max(0,local-1.6),min(duration,local+1.6)
-            native = list(dict(read_at(path,info,np.linspace(lo,hi,3))).items())
+            positions = (lo, target, hi) if target is not None else np.linspace(lo, hi, 3)
+            native = list(dict(read_at(path,info,positions)).items())
             if native:
                 middle = native[len(native)//2]
+                if target is not None:
+                    middle = min(native, key=lambda frame: abs(seconds(frame[0], info) - target))
                 bbox = changed_box([im for _,im in native])
                 tiles.append((middle[1],f'Location  {seconds(middle[0],info):.2f}s',bbox))
+                if target is not None:
+                    display_times.append({'slot':len(tiles),'pts':middle[0],
+                                          'seconds':seconds(middle[0],info),'kind':'locator'})
                 for p,im in native:
+                    if target is not None and p != middle[0]:
+                        tiles.append((im,f'Nearby  {seconds(p,info):.2f}s',None))
+                        display_times.append({'slot':len(tiles),'pts':p,'seconds':seconds(p,info),'kind':'nearby'})
+                        continue
                     box = tuple(round(c*d) for c,d in zip(bbox,(im.width,im.height,im.width,im.height)))
                     tiles.append((im.crop(box),f'Original crop  {seconds(p,info):.2f}s',None))
                     display_times.append({'slot':len(tiles),'pts':p,'seconds':seconds(p,info),'source_rect':box})
@@ -118,6 +148,8 @@ def build_pack(path,root,info,kind,question='',profile='balanced',context='',win
         anchor_feature = np.asarray([r['feature'] for r in anchors],dtype=np.float32)
         timeline = None
         blocks = ['One row-major contact page of real observations. Time labels are seconds from the beginning.']
+        if target is not None:
+            blocks.append(f'Question time: {target:g}s. Read the local tiles using their actual source times.')
         if profile in ('balanced','quality'):
             threshold = .85 if info['repr']=='clip' else .90
             codes, _, scores = assign(feature,anchor_feature,threshold)
@@ -138,11 +170,11 @@ def build_pack(path,root,info,kind,question='',profile='balanced',context='',win
                     rel[np.argmin([abs(r['seconds']-n['start']) for r in samples])] += k
             notes = text_notes(info['notes'],prompt,duration,92)
             if profile=='quality' and len(samples)>len(dictionary):
-                target=min(additions,len(samples)-len(dictionary))
+                quota=min(additions,len(samples)-len(dictionary))
                 pts=np.array([s['pts'] for s in samples])
                 ocr=[{'pts':int(round(n['start']/tick))+info['origin_pts'],'text':n['text'],'confidence':1.}
                      for n in info['notes'] if n['kind']=='ocr']
-                data=select_extra(feature,pts,data,ocr,target,'gain')
+                data=select_extra(feature,pts,data,ocr,quota,'gain')
                 frames=sample_jpegs(path,[r['pts'] for r in data['added']],root/'exact-frames')
                 supplement=extra_page(data['added'],frames,output/'expansion.jpg')
                 text,selected=extended_trace(data,rel,spread=kind in PROMPTS or not rel.any())

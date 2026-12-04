@@ -11,7 +11,10 @@ python benchmarks/score.py benchmarks/independent42.csv --planned 42
 python benchmarks/score.py benchmarks/trace42.csv --planned 42
 python benchmarks/score.py benchmarks/replication72.csv --planned 72
 python benchmarks/score.py benchmarks/development-v6.csv --planned 72
+python benchmarks/score.py benchmarks/low-budget-v7.csv --planned 102
 ```
+
+On the 102 frozen-source questions, the added uniform 16-frame control scored 54/102 at CNY 0.001199 per question. Uniform 20 scored 47/102 at CNY 0.001407. Balanced D received 101 responses and scored 54/102 using the full planned denominator at CNY 0.001452. On 101 paired replies, D tied U16 with five wins and five losses. The V7 CSV contains the anonymized receipt projections for the frozen methods and both new controls.
 
 The historical V5 release obtained 69 pairs on its 72-question prospective roster. V6 obtained the three missing questions with the frozen configuration before reusing that cohort for development. On those 72 questions, Fast M answered 45 at CNY 0.001260 per question, Balanced D answered 42 at CNY 0.001452, and Quality C16 answered 46 at CNY 0.002118. Uniform 20 answered 45 at CNY 0.001392, and uniform 36 answered 45 at CNY 0.002040. Upstream answered 46 at CNY 0.004530. C16's one-question lead over U36 is limited evidence of equal-cost superiority. The receipt projection is `development-v6.csv`.
 

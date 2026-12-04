@@ -1,5 +1,10 @@
 # Release notes
 
+## 0.2.0rc2
+
+- The portable `ask` profiles use a single clock time in the question to read nearby original frames. The evidence pack includes the actual source times.
+- Added the full 102-question low-budget comparison with uniform 16 and 20 frames.
+
 ## 0.2.0rc1
 
 - Added a two-page Quality profile. Its second page contains original frames chosen to represent previously unmatched observations.

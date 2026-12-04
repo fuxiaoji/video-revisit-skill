@@ -10,6 +10,7 @@ On 42 questions from 14 videos, frozen JointHD D and the matched upstream Skill 
 python -m pip install .
 jointhd summarize lecture.mp4
 jointhd ask lecture.mp4 "Where did the instructor explain why the experiment failed?"
+jointhd ask lecture.mp4 "What changes at 06:05?"
 jointhd ask lecture.mp4 "Which two procedures are demonstrated?" --profile quality
 jointhd inspect lecture.mp4 --start 360 --end 370
 ```
@@ -43,6 +44,8 @@ jointhd --ocr ask lecture.mp4 "What does the final slide say?"
 ```
 
 Use a common cache (`--cache DIR` or `JOINTHD_CACHE`) and the same optional index settings on follow-ups. `--notes` accepts SubRip or JSON timestamp records with `start`, optional `end`, `text`, and optional `kind` such as `ocr` or `asr`. The JSON output includes image paths, sample timestamps, index reuse, and local latency. `inspect` returns original-resolution PNG files. `--profile fast` omits the trace. The default balanced profile includes it. `inspect` provides explicit deeper reading.
+
+The portable `ask` command prioritizes a single `MM:SS` or `HH:MM:SS` clock time in the question and fills the local slots with nearby source frames. The returned times are measured frame timestamps. Use `inspect` for a larger time span or full-resolution files.
 
 ### Agent skill
 
