@@ -38,7 +38,11 @@ Install the benchmark dependencies with `python -m pip install '.[benchmark]'`. 
 
 U16 and Atlas16 use the same base JPEG. Atlas16 adds its 640×400 page of actual source observations. U32 uses two 1280×800 pages. The upstream arm runs the external video-understander balanced extractor at resolution 336 with ASR disabled and packs all returned frames into pages. A single answer request uses the same question, options, response protocol and output cap for all four arms. The image labels are elapsed source times. Subtitles, ASR and OCR are absent in the visual-only protocol.
 
+The reference upstream checkout is [video-understander at 1eeb019](https://github.com/qinghui316/video-understander/tree/1eeb01957d2cbb8bc1f8ba7fddfec24dcf490631). Each upstream packet records the extractor entry point's SHA-256.
+
 Use a JSON roster with one row per official question. Required fields are `dataset`, `official_split`, `question_id`, `source_id`, `duration_group`, `task_type`, `question`, `options`, `gold`, `cohort` and `protocol`. Use `portable-atlas16-visual-v1` as the protocol. Supply a `video` path only after checking that it points to the complete source. Preserve missing-source rows. Use `gold_candidates` for an official answer appearing in multiple choices and keep unresolved annotations in the planned denominator. `public_manifest.py` imports the pinned layouts, checks annotation hashes, and can stage individual Video-MME archive members from an official ZIP index. Its `--help` documents the inputs.
+
+For exact annotation reconstruction, place the benchmark supplement's `metadata/annotation-lock.json` in the run's `metadata` directory. The lock lists official download URLs, expected local filenames, commit IDs and SHA-256 values. The supplement also provides the Video-MME ZIP member index, the frozen question IDs and a receipt projection for scoring without the media. LongVideoBench and MLVU gated assets require permission from their dataset owners.
 
 ```sh
 python benchmarks/run_panel.py public roster.json runs/public \
@@ -55,5 +59,9 @@ python benchmarks/score.py public roster.json runs/public --output runs/public/s
 ```
 
 Prepare the upstream environment and put FFmpeg on PATH before enabling its arm. The paid command accepts an authorized BigModel standard API key through a hidden prompt or via `GLM_STANDARD_API_KEY`. The numeric cap is an example. Use one paid process per budget directory. Each confirmed charge uses the model's published tariff with the provider's measured usage. The ledger retains reserves for ambiguous requests and the cache reuses exact request receipts. The scorer reports planned counts, verified media, paired accuracy, token usage and cost. Compare methods on the same question IDs. MLVU additionally reports a task macro average when all seven tasks have received answers.
+
+The default allows one in-flight request per model. Use `--per-model 2` if the account permits it. Creating a file named `pause-requested` in the run directory lets the existing queue finish before stopping. Remove the marker and rerun the same command to resume.
+
+For a different authorized visual endpoint, use a separate run directory. Set `JOINTHD_API_BASE` and `JOINTHD_API_KEY`, then pass `--provider openai-compatible --model MODEL --tariff INPUT CACHED OUTPUT` using that endpoint's CNY-per-million prices. Pass the same model ID to the scorer with `--model`.
 
 Use `--cohort all --dataset Video-MME --split test --duration-group long` for the full 900-question long group. Supply `--dataset MLVU --split dev` or `--dataset LongVideoBench --split val` with `--cohort all` for those scopes.

@@ -5,12 +5,13 @@ from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from getpass import getpass
 from hashlib import sha256
 import json
+import math
 import os
 from pathlib import Path
 import re
 import subprocess
 from tempfile import TemporaryDirectory
-from threading import Lock
+from threading import BoundedSemaphore, Lock
 from time import perf_counter, sleep
 
 from PIL import Image
@@ -126,12 +127,12 @@ def parse_answer(text, count):
     return matched[1].upper() if matched and ord(matched[1].upper())-65 < count else ''
 
 
-def cost_and_usage(model, usage):
+def cost_and_usage(model, usage, rates=PRICES):
     prompt = usage.get('prompt_tokens')
     completion = usage.get('completion_tokens')
     hits = usage.get('prompt_cache_hit_tokens',(usage.get('prompt_tokens_details') or {}).get('cached_tokens'))
     reasoning = (usage.get('completion_tokens_details') or {}).get('reasoning_tokens',usage.get('reasoning_tokens'))
-    fresh, cached, output = PRICES[model]
+    fresh, cached, output = rates[model]
     if prompt is None or completion is None:
         tariff = None
     else:
@@ -141,8 +142,8 @@ def cost_and_usage(model, usage):
             'reasoning_tokens':reasoning,'tariff_cny':tariff}
 
 
-def reserve_cost(model, payload):
-    input_rate, _, output_rate = PRICES[model]
+def reserve_cost(model, payload, rates=PRICES):
+    input_rate, _, output_rate = rates[model]
     tokens = len(payload['prompt'].encode('utf-8')) + 64
     for image in payload['images']:
         with Image.open(image) as pic:
@@ -152,12 +153,13 @@ def reserve_cost(model, payload):
 
 
 class Ledger:
-    def __init__(self, root, limit):
+    def __init__(self, root, limit, per_model=1, rates=PRICES):
         self.root = root
         self.lock = Lock()
         self.packet_lock = Lock()
         self.limit = limit
-        self.model_slots = {model:Lock() for model in PRICES}
+        self.rates = rates
+        self.model_slots = {model:BoundedSemaphore(per_model) for model in rates}
         self.settled = 0.
         self.holds = {}
         self.blocked_models = set()
@@ -203,14 +205,16 @@ def run_one(q, arm, model, material, timing, root, cache, ledger, dry):
     images, legend, evidence = material
     question_id = str(q['question_id'])
     key = sha256(f'{q["dataset"]}/{q["official_split"]}/{question_id}'.encode()).hexdigest()[:24]
-    dest = root/'receipts'/model/arm/f'{key}.json'
+    model_dir = (model if re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*',model) and not model.endswith('.')
+                 else 'model-'+sha256(model.encode()).hexdigest()[:24])
+    dest = root/'receipts'/model_dir/arm/f'{key}.json'
     if dest.is_file():
         existing = read_json(dest)
         throttled = existing['status']=='http_429' and str(existing['receipt'].get('provider_code'))=='1302'
         if existing['status'] not in {'budget_deferred','prepared'} and not throttled:
             return 'reused'
         if throttled:
-            write_json(root/'retry-log'/model/arm/f'{key}-initial.json',existing)
+            write_json(root/'retry-log'/model_dir/arm/f'{key}-initial.json',existing)
     payload = {'profile':arm,'prompt':prompt_for(q,legend),'images':images}
     packet_key = sha256(payload['prompt'].encode('utf-8')).hexdigest()
     packet_out = root/'packets'/arm/f'{key}.json'
@@ -226,18 +230,18 @@ def run_one(q, arm, model, material, timing, root, cache, ledger, dry):
     base = {k:q.get(k) for k in ('dataset','official_split','source_id','duration_group','task_type','cohort','protocol')}
     base.update(question_id=question_id, model=model, arm=arm, evidence_packet=str(packet_out),
                 duration=timing['duration_s'])
-    hold = reserve_cost(model,payload)
+    hold = reserve_cost(model,payload,ledger.rates)
     if dry:
         return 'prepared'
     with ledger.model_slots[model]:
         for pause in (2,5,12,None):
             reply = provider.answer(payload,cache/'requests',MAX_OUTPUT,model=model,
                                     authorize=lambda request_key: ledger.claim(request_key,model,hold))
-            usage = cost_and_usage(model,reply.get('usage') or {})
+            usage = cost_and_usage(model,reply.get('usage') or {},ledger.rates)
             ledger.settle(model,reply,usage['tariff_cny'])
             if reply['status'] != 'http_429' or str(reply.get('provider_code')) != '1302' or pause is None:
                 break
-            write_json(root/'retry-log'/model/arm/f'{key}-{perf_counter():.3f}.json',
+            write_json(root/'retry-log'/model_dir/arm/f'{key}-{perf_counter():.3f}.json',
                        {'question_id':question_id,'model':model,'arm':arm,'receipt':reply})
             sleep(pause)
     answer = parse_answer(reply.get('answer'),len(q['options']))
@@ -257,7 +261,10 @@ def main(argv=None):
     p.add_argument('manifest',type=Path)
     p.add_argument('run',type=Path)
     p.add_argument('--cache',type=Path,required=True)
-    p.add_argument('--model',nargs='+',choices=PRICES,default=['glm-5.3-flash'])
+    p.add_argument('--model',nargs='+',default=['glm-5.3-flash'])
+    p.add_argument('--provider',choices=provider.PROVIDERS,default='glm')
+    p.add_argument('--tariff',nargs=3,type=float,metavar=('INPUT','CACHED','OUTPUT'),
+                   help='CNY per million tokens for a single non-GLM model')
     p.add_argument('--arms',nargs='+',choices=ARMS,default=list(ARMS))
     p.add_argument('--cohort',default='long-first300')
     p.add_argument('--dataset')
@@ -267,6 +274,8 @@ def main(argv=None):
     p.add_argument('--dry-run',action='store_true')
     p.add_argument('--limit',type=int,help='Restrict the planned cohort to its first N questions')
     p.add_argument('--workers',type=int,default=4)
+    p.add_argument('--per-model',type=int,choices=(1,2),default=1,
+                   help='Maximum concurrent standard requests for the same model')
     p.add_argument('--budget-cny',type=float)
     p.add_argument('--wait-for-media-seconds',type=int,default=0,
                    help='Seconds to wait for new verified media after processing the available roster')
@@ -278,15 +287,25 @@ def main(argv=None):
         p.error('Use --upstream-script pointing to the installed upstream understand.py')
     if not 1 <= args.workers <= 12 or args.limit is not None and args.limit < 1:
         p.error('Use 1–12 workers and a positive question limit')
+    if args.provider == 'glm':
+        if args.tariff or any(model not in PRICES for model in args.model):
+            p.error('Use the registered GLM models and their pinned tariffs')
+        rates = PRICES
+    else:
+        if len(args.model)!=1 or not args.tariff or any(not math.isfinite(x) or x<0 for x in args.tariff):
+            p.error('A compatible endpoint needs one model and its three nonnegative CNY tariff values')
+        rates = dict.fromkeys(args.model,tuple(args.tariff))
     if not args.dry_run:
-        token = getpass('Standard GLM key: ') if args.key_stdin else os.environ.get('GLM_STANDARD_API_KEY')
+        key_name = 'GLM_STANDARD_API_KEY' if args.provider=='glm' else 'JOINTHD_API_KEY'
+        token = getpass('Authorized API key: ') if args.key_stdin else os.environ.get(key_name)
         if not token:
-            p.error('Supply GLM_STANDARD_API_KEY or use --key-stdin')
+            p.error(f'Supply {key_name} or use --key-stdin')
         os.environ['JOINTHD_API_KEY'] = token
-        os.environ['JOINTHD_PROVIDER'] = 'glm'
-        os.environ['JOINTHD_API_BASE'] = provider.PROVIDERS['glm'][0]
-        for env in ('JOINTHD_IMAGE_DETAIL','JOINTHD_MAX_TOKENS_FIELD'):
-            os.environ.pop(env,None)
+        os.environ['JOINTHD_PROVIDER'] = args.provider
+        if args.provider=='glm':
+            os.environ['JOINTHD_API_BASE'] = provider.PROVIDERS['glm'][0]
+            for env in ('JOINTHD_IMAGE_DETAIL','JOINTHD_MAX_TOKENS_FIELD'):
+                os.environ.pop(env,None)
     run = args.run.resolve()
     cache = args.cache.resolve()
     roster = [q for q in read_json(args.manifest)
@@ -298,15 +317,20 @@ def main(argv=None):
         roster = roster[:args.limit]
     if not roster or {q.get('protocol') for q in roster} != {PROTOCOL}:
         p.error('Cohort must contain the frozen visual protocol')
-    ledger = Ledger(run,args.budget_cny or 0.)
+    ledger = Ledger(run,args.budget_cny or 0.,args.per_model,rates)
     planned = {(q['dataset'],q['official_split'],q['question_id']) for q in roster}
+    stop_file = run/'pause-requested'
+
+    def stopped():
+        return stop_file.exists() or ledger.stopped or set(args.model) <= ledger.blocked_models
+
     print(json.dumps({'planned_questions':len(roster),'media_ready':sum(bool(q.get('video')) for q in roster),
                       'models':args.model,'arms':args.arms,'budget_cny':args.budget_cny,
                       'prior_cost_cny':ledger.settled,'prior_reserve_cny':sum(ledger.holds.values())}),flush=True)
 
     def run_pass(pool, pending, grouped, materials):
         for video, questions in grouped.items():
-            if ledger.stopped or set(args.model) <= ledger.blocked_models:
+            if stopped():
                 break
             try:
                 packets, timing = packet_for(video,cache,materials,args.upstream_script)
@@ -319,7 +343,7 @@ def main(argv=None):
             for q in questions:
                 for arm in materials:
                     for model in args.model:
-                        if ledger.stopped or model in ledger.blocked_models:
+                        if stopped() or model in ledger.blocked_models:
                             continue
                         pending.add(pool.submit(run_one,q,arm,model,packets[arm],timing,run,cache,ledger,args.dry_run))
                         if len(pending) >= 2*args.workers:
@@ -332,7 +356,7 @@ def main(argv=None):
     idle = perf_counter()
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         pending = set()
-        while not ledger.stopped and not set(args.model) <= ledger.blocked_models:
+        while not stopped():
             grouped = defaultdict(list)
             for q in roster:
                 ident = q['dataset'],q['official_split'],q['question_id']
@@ -354,4 +378,5 @@ def main(argv=None):
             task.result()
     print(json.dumps({'charged_cny':ledger.settled,'unconfirmed_reserved_cny':sum(ledger.holds.values()),
                       'remaining_cap_cny':ledger.limit-ledger.settled-sum(ledger.holds.values()),
-                      'halted':ledger.stopped,'blocked_models':sorted(ledger.blocked_models)}),flush=True)
+                      'halted':ledger.stopped,'paused':stop_file.exists(),
+                      'blocked_models':sorted(ledger.blocked_models)}),flush=True)

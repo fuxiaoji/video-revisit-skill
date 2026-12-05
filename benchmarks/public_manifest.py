@@ -265,12 +265,16 @@ def main():
     p.add_argument('--local-candidates',type=Path,required=True)
     p.add_argument('--staged',type=Path,required=True)
     p.add_argument('--fetch',type=int,default=0)
+    p.add_argument('--fetch-scope',choices=['long-first300','long','medium','short'],default='long-first300')
     args = p.parse_args()
     print(json.dumps(make_manifest(args.root,args.zip_index,args.local_candidates,args.staged,args.v2_zip_index),ensure_ascii=False),flush=True)
     if args.fetch:
         manifest = load(args.root/'manifest.json')
         members = {Path(x['member']).stem:x for x in load(args.zip_index)['entries']}
-        wanted = dict.fromkeys(q['source_id'] for q in manifest if q['cohort']=='long-first300' and 'video' not in q)
+        wanted = dict.fromkeys(q['source_id'] for q in manifest if q['dataset']=='Video-MME'
+                               and args.fetch_scope in (q['cohort'],q['duration_group']) and 'video' not in q)
+        if args.fetch_scope != 'long-first300':
+            wanted = sorted(wanted,key=lambda source:(members[source]['zipped_bytes'],source))
         args.staged.mkdir(parents=True,exist_ok=True)
         free = shutil.disk_usage(args.staged).free
         planned = []
@@ -305,7 +309,8 @@ def main():
                             q.update(verified[0])
                     write_json(args.root/'manifest.json',manifest)
                 print(source,status,flush=True)
-                write_json(args.root/'last-acquisition.json',{'targeted':[s for s,_ in planned],'outcomes':results})
+                log_name = 'last-acquisition.json' if args.fetch_scope=='long-first300' else f'acquisition-{args.fetch_scope}.json'
+                write_json(args.root/log_name,{'targeted':[s for s,_ in planned],'outcomes':results})
         print(json.dumps(make_manifest(args.root,args.zip_index,args.local_candidates,args.staged,args.v2_zip_index),ensure_ascii=False),flush=True)
 
 

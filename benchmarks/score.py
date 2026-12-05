@@ -34,6 +34,7 @@ if __name__=='__main__':
         parser.add_argument('manifest',type=Path)
         parser.add_argument('run',type=Path)
         parser.add_argument('--output',type=Path,required=True)
+        parser.add_argument('--model',nargs='+',default=list(PRICES))
         parser.add_argument('--receipts-jsonl',type=Path,
                             help='Recompute an exported snapshot using its anonymous projected manifest')
         args=parser.parse_args(sys.argv[2:])
@@ -41,7 +42,7 @@ if __name__=='__main__':
         if args.receipts_jsonl:
             with args.receipts_jsonl.open(encoding='utf-8') as stream:
                 receipts = [json.loads(line) for line in stream if line.strip()]
-        write_json(args.output,score_public(read_json(args.manifest),args.run,list(PRICES),list(ARMS),receipts=receipts))
+        write_json(args.output,score_public(read_json(args.manifest),args.run,args.model,list(ARMS),receipts=receipts))
         sys.exit(0)
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('csv')

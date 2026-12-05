@@ -66,8 +66,12 @@ def report(manifest, receipts, models, arms):
                 'right_only_correct':sum(b[k]['correct'] and not a[k]['correct'] for k in ids),
                 'relative_tariff_right_vs_left':(price_b-price_a)/price_a if price_a and price_b is not None else None}
         counts = Counter()
+        task_keys = defaultdict(set)
         for q in manifest:
-            counts.update(q['task_type'] if isinstance(q['task_type'],list) else [q['task_type']])
+            labels = q['task_type'] if isinstance(q['task_type'],list) else [q['task_type']]
+            counts.update(labels)
+            for label in labels:
+                task_keys[label].add(identity(q))
         task_results = {}
         for arm, rows in arm_map.items():
             tasks = defaultdict(list)
@@ -84,6 +88,13 @@ def report(manifest, receipts, models, arms):
             'paired':paired,'by_task':task_results,
             'all_arms_paired':{'n':len(common),'sources':len({planned[k]['source_id'] for k in common}),
                                'arms':{arm:summarize([rows[k] for k in common]) for arm,rows in arm_map.items()}}}
+        if 'uniform16' in available and 'atlas16' in available:
+            left,right = arm_map['uniform16'],arm_map['atlas16']
+            ab = available['uniform16'] & available['atlas16']
+            result['paired_u16_atlas16_by_task'] = {
+                label:{'n':len(keys & ab),'uniform16_correct':sum(left[k]['correct'] for k in keys & ab),
+                       'atlas16_correct':sum(right[k]['correct'] for k in keys & ab)}
+                for label, keys in sorted(task_keys.items())}
         if manifest and {q['dataset'] for q in manifest} == {'MLVU'}:
             result['mlvu_macro'] = {}
             for arm,stats in task_results.items():
