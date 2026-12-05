@@ -62,6 +62,8 @@ Prepare the upstream environment and put FFmpeg on PATH before enabling its arm.
 
 The default allows one in-flight request per model. Use `--per-model 2` if the account permits it. Creating a file named `pause-requested` in the run directory lets the existing queue finish before stopping. Remove the marker and rerun the same command to resume.
 
+New standard GLM requests include an explicit request ID. Three consecutive transport failures stop further submissions. A dropped synchronous connection can still incur usage. Review the provider's [billing statement](https://open.bigmodel.cn/finance/expensebill/list?active=detail) before releasing any unresolved reserve.
+
 For a different authorized visual endpoint, use a separate run directory. Set `JOINTHD_API_BASE` and `JOINTHD_API_KEY`, then pass `--provider openai-compatible --model MODEL --tariff INPUT CACHED OUTPUT` using that endpoint's CNY-per-million prices. Pass the same model ID to the scorer with `--model`.
 
 Use `--cohort all --dataset Video-MME --split test --duration-group long` for the full 900-question long group. Supply `--dataset MLVU --split dev` or `--dataset LongVideoBench --split val` with `--cohort all` for those scopes.

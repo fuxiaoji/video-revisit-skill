@@ -89,6 +89,10 @@ def answer(pack, cache, max_tokens=400, *, model=None, authorize=None):
     key = hashlib.sha256(json.dumps([endpoint,payload],sort_keys=True,ensure_ascii=False).encode()).hexdigest()
     cache.mkdir(parents=True,exist_ok=True)
     pending = {'status':'unconfirmed','model':model,'usage':None,'cost':None,'receipt_key':key}
+    if provider=='glm':
+        # Keep the semantic cache key stable across existing caches, while making new wire calls traceable.
+        payload['request_id'] = f'jointhd-{key[:48]}'
+        pending['request_id'] = payload['request_id']
     with sqlite3.connect(cache/'answers.sqlite3',timeout=90) as db:
         db.execute('CREATE TABLE IF NOT EXISTS receipts (key TEXT PRIMARY KEY, body TEXT NOT NULL)')
         db.execute('BEGIN IMMEDIATE')
@@ -117,11 +121,16 @@ def answer(pack, cache, max_tokens=400, *, model=None, authorize=None):
                       'answer':message.get('content'),'usage':reply.get('usage'),'profile':provider,
                       'finish_reason':reply['choices'][0].get('finish_reason'),
                       'cost':receipt_cost(reply.get('usage'))}
-    except (httpx.HTTPError,ValueError,KeyError,IndexError,TypeError):
-        result = pending
+    except (httpx.ConnectError,httpx.ConnectTimeout,httpx.PoolTimeout) as error:
+        # HTTPX reports these before writing the HTTP request body.
+        result = {**pending,'status':'not_sent','transport_error':type(error).__name__}
+    except (httpx.HTTPError,ValueError,KeyError,IndexError,TypeError) as error:
+        result = {**pending,'transport_error':type(error).__name__}
     result.update(receipt_key=key,api_seconds=time.perf_counter()-started)
+    if 'request_id' in pending:
+        result['request_id'] = pending['request_id']
     with sqlite3.connect(cache/'answers.sqlite3',timeout=90) as db:
-        if result['status'].startswith('http_4'):
+        if result['status']=='not_sent' or result['status'].startswith('http_4'):
             db.execute('DELETE FROM receipts WHERE key=?',(key,))
         else:
             db.execute('UPDATE receipts SET body=? WHERE key=?',(json.dumps(result,ensure_ascii=False),key))

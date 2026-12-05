@@ -163,6 +163,7 @@ class Ledger:
         self.settled = 0.
         self.holds = {}
         self.blocked_models = set()
+        self.transient_failures = 0
         self.stopped = False
         for path in root.glob('charges/*.json'):
             row = read_json(path)
@@ -189,8 +190,15 @@ class Ledger:
                 self.stopped = True
             if status == 'http_429' and str(result.get('provider_code')) != '1302':
                 self.blocked_models.add(model)
-            if status.startswith('http_4'):
+            if status == 'not_sent' or status.startswith('http_4'):
                 amount = 0.
+            if not result.get('cache_hit') and result.get('api_calls'):
+                if status in {'not_sent','unconfirmed'} or status.startswith('http_5'):
+                    self.transient_failures += 1
+                    if self.transient_failures >= 3:
+                        self.stopped = True
+                else:
+                    self.transient_failures = 0
             if key not in self.holds or amount is None:
                 return
             hold = self.holds[key]
@@ -211,7 +219,7 @@ def run_one(q, arm, model, material, timing, root, cache, ledger, dry):
     if dest.is_file():
         existing = read_json(dest)
         throttled = existing['status']=='http_429' and str(existing['receipt'].get('provider_code'))=='1302'
-        if existing['status'] not in {'budget_deferred','prepared'} and not throttled:
+        if existing['status'] not in {'budget_deferred','prepared','not_sent'} and not throttled:
             return 'reused'
         if throttled:
             write_json(root/'retry-log'/model_dir/arm/f'{key}-initial.json',existing)

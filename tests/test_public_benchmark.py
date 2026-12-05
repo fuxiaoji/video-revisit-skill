@@ -20,6 +20,18 @@ def test_budget_reserves_survive_a_restart(tmp_path):
     assert Ledger(tmp_path,1.).claim('second','glm-5.4',.7)
 
 
+def test_ambiguous_transport_trips_the_stop_and_preserves_holds(tmp_path):
+    ledger = Ledger(tmp_path,1.)
+    assert ledger.claim('not-written','glm-5.4',.1)
+    ledger.settle('glm-5.4',{'status':'not_sent','receipt_key':'not-written','api_calls':1},None)
+    assert not ledger.holds
+    for key in ('one','two'):
+        assert ledger.claim(key,'glm-5.4',.15)
+        ledger.settle('glm-5.4',{'status':'unconfirmed','receipt_key':key,'api_calls':1},None)
+    assert ledger.stopped and ledger.holds=={'one':.15,'two':.15}
+    assert not ledger.claim('new','glm-5.4',.15)
+
+
 def test_visual_prompt_and_receipt_only_use_evidence_and_usage():
     question = {'question':'What happened?','options':['This','That'],'gold':'B','target_s':12}
     prompt = prompt_for(question,'Two observed frames')
