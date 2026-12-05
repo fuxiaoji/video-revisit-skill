@@ -26,3 +26,19 @@ def test_split_preserves_page_order_and_references(tmp_path):
             assert image.getpixel((640, 200))[color] >= 250
     assert split_rows(packet, tmp_path)['images'] == split['images']
     assert all(Path(path).is_file() for path in split['images'])
+
+
+def test_split_keeps_atlas_before_appended_source_page(tmp_path):
+    overview = tmp_path / 'overview.jpg'
+    atlas = tmp_path / 'atlas.jpg'
+    source = tmp_path / 'source.jpg'
+    for path, size, color in [(overview, (1280, 800), 'red'), (atlas, (640, 400), 'white'),
+                              (source, (1280, 800), 'blue')]:
+        Image.new('RGB', size, color).save(path)
+    pack = {'images': [str(overview), str(atlas), str(source)], 'atlas': {'cells': []},
+            'prompt': 'Open the source comparison.'}
+    split = split_rows(pack, tmp_path)
+    assert len(split['images']) == 5
+    assert split['images'][2] == str(atlas)
+    assert split['full_page_sha256'] == [identity(overview), identity(atlas), identity(source)]
+    assert 'original sequence position' in split['prompt']

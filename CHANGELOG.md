@@ -1,5 +1,12 @@
 # Release notes
 
+## 1.0.0rc1
+
+- Document the installed Lecture Notes, Find Evidence and Study Session workflows with real source examples.
+- Keep the compact atlas in its original position when splitting a mixed overview and native-evidence request.
+- Read standard WebVTT cue timestamps from official lecture captions.
+- Add a runnable application-results replay and document the frozen assets required for exact historical replay.
+
 ## 0.4.0rc4
 
 - Add Lecture Notes, Find Evidence, and a reusable Study Session to the local CLI and host Skill.

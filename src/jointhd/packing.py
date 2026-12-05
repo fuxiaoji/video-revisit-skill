@@ -36,7 +36,7 @@ def split_rows(pack, cache):
                         picture.crop((0, top, 1280, top + 400)).save(temp, 'JPEG', quality=98, subsampling=0)
                 images.append(str(part))
                 digests.append(identity(part))
-    legend=LEGEND+(' The compact atlas is the final, intact image.' if pack.get('atlas') else '')
+    legend = LEGEND + (' The compact atlas stays intact in its original sequence position.' if pack.get('atlas') else '')
     result = {**pack, 'images': images, 'image_sha256': digests, 'full_pages': pack['images'],
               'full_page_sha256': original_digests, 'packing': 'split',
               'prompt': legend + '\n' + make_prompt(pack)}

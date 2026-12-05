@@ -1,5 +1,7 @@
 # Replaying a research evidence pack
 
+The standard wheel includes portable Atlas and native source readback. These run from a fresh local video. To regenerate aggregate paper tables, use [the public application data and script](../benchmarks/final-application.md). Exact JPEG and prompt replay of a historical Fast, Balanced or Quality request requires the corresponding frozen version-1 inputs below.
+
 Install the wheel and obtain the original video legally. With the corresponding prepared version-1 state, run:
 
 ```sh

@@ -38,8 +38,8 @@ def clip_embeddings(images, path):
 
 
 def parse_clock(value):
-    hh,mm,ss = value.replace(',','.').split(':')
-    return 3600*int(hh)+60*int(mm)+float(ss)
+    parts = value.replace(',','.').split(':')
+    return sum(float(unit) * 60**position for position, unit in enumerate(reversed(parts)))
 
 
 def read_notes(notes_path, source):
@@ -54,7 +54,8 @@ def read_notes(notes_path, source):
         data = candidate.read_text(encoding='utf-8-sig').replace('\r\n','\n')
         rows = []
         for block in re.split(r'\n\s*\n',data):
-            match = re.search(r'(\d+:\d+:\d+[,.]\d+)\s+-->\s+(\d+:\d+:\d+[,.]\d+)[^\n]*\n(.+)',block,re.S)
+            clock = r'(?:\d+:)?\d+:\d+[,.]\d+'
+            match = re.search(rf'({clock})[ \t]+-->[ \t]+({clock})[^\n]*\n(.+)',block,re.S)
             if match:
                 rows.append({'start':parse_clock(match[1]),'end':parse_clock(match[2]),
                              'kind':'subtitle','text':re.sub(r'<[^>]+>','',match[3])})

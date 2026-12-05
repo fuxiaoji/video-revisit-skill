@@ -1,6 +1,16 @@
 # JointHD
 
-Browse complete one- to two-hour videos, ask follow-up questions, and return original-resolution evidence at a specific time. Your existing image-capable agent can read the local evidence packs. The optional API mode supports DeepSeek, MiniMax, GLM, and compatible OpenAI-style vision endpoints.
+Browse, search, and revisit complete videos tested up to **150 minutes**. Keep the source local, give your existing vision agent a compact evidence pack, and open an original-resolution frame when you need to check a detail. The CLI supports host-only use and optional DeepSeek, MiniMax, GLM, and OpenAI-compatible endpoints.
+
+![A full video feeds a visual dictionary, a timeline, and source readback](docs/flow.svg)
+
+```sh
+python -m pip install .
+jointhd --notes lecture.srt lecture-notes lecture.mp4
+jointhd inspect lecture.mp4 --start 01:52:41 --end 01:52:45
+```
+
+On the 20-video instructional panel, the MiniMax M3 run used **50.0% less cumulative input** than the upstream multiframe baseline and **6.8% more** than uniform 16 frames. Both baselines had the same source tools. [Application measurements and replay](benchmarks/final-application.md).
 
 ### Read, search, and return evidence
 
@@ -26,13 +36,11 @@ jointhd --notes lecture.srt study lecture.mp4 --state study.json --task evidence
 | Technical tutorial | Recover the order of four coffee preparations from the atlas. | [Process](examples/demo-records/process.json) |
 | Software interface | Find the software demonstration and inspect an original frame at 293.840 seconds. | [Software](examples/demo-records/software.json) |
 | Repeat scene | Open two actual moments before deciding whether the artworks match. | [Comparison](examples/demo-records/comparison.json) |
-| Nearly two-hour video | Ask about the 113-minute source and keep the same local index for a later original read. | [Long session](examples/demo-records/long-session.json) |
+| Over two hours | Browse 150 minutes of CS50 and inspect the `meow(3)` call at 6763.000 seconds. | [CS50 session](examples/APPLICATIONS.md#complete-programming-lecture) |
 
-The runs record actual replies, input/output tokens, and source timestamps. Follow the [150-minute CS50 lecture](examples/APPLICATIONS.md#complete-programming-lecture) for a full Study Session using the instructor's public source and captions. The [five earlier workflows](examples/APPLICATIONS.md) retain their original evidence references.
+The [five release examples](examples/demo-records/final-demos.json) give each public source, replay commands, the measured highlight, and timestamps. The [150-minute CS50 walkthrough](examples/APPLICATIONS.md#complete-programming-lecture) includes the complete Study Session sequence.
 
 In a 12-video, six-turn MiniMax M3 pilot, JointHD answered 10/12 factual follow-ups, compared with 6/12 for uniform 16 frames and 8/12 for the complete upstream workflow. The three methods shared direct source tools. JointHD used 51.0% fewer input tokens than upstream and 5.5% more than uniform. In the eight questions using the overview and earlier turns, the corresponding scores were 6, 2, and 4.
-
-![JointHD evidence flow](docs/flow.svg)
 
 On 42 questions from 14 videos, JointHD and the matched upstream Skill each answered 26 correctly. JointHD used **69.8% fewer input tokens** and **65.2% less standardized API cost** in that cohort. The [evaluation](benchmarks/README.md) documents the measured settings and uniform baselines.
 
@@ -82,7 +90,7 @@ jointhd --notes lecture.srt summarize lecture.mp4
 jointhd --ocr ask lecture.mp4 "What does the final slide say?"
 ```
 
-Use a common cache (`--cache DIR` or `JOINTHD_CACHE`) and the same optional index settings on follow-ups. `--notes` accepts SubRip or JSON timestamp records with `start`, optional `end`, `text`, and optional `kind` such as `ocr` or `asr`. The JSON output includes image paths, sample timestamps, index reuse, and local latency. `inspect` returns original-resolution PNG files. `--profile fast` omits the trace. The default balanced profile includes it. `inspect` provides explicit deeper reading.
+Use a common cache (`--cache DIR` or `JOINTHD_CACHE`) and the same optional index settings on follow-ups. `--notes` accepts SubRip, WebVTT or JSON timestamp records with `start`, optional `end`, `text`, and optional `kind` such as `ocr` or `asr`. The JSON output includes image paths, sample timestamps, index reuse, and local latency. `inspect` returns original-resolution PNG files. `--profile fast` omits the trace. The default balanced profile includes it. `inspect` provides explicit deeper reading.
 
 The portable `ask` command prioritizes a single `MM:SS` or `HH:MM:SS` clock time in the question and fills the local slots with nearby source frames. The returned times are measured frame timestamps. Use `inspect` for a larger time span or full-resolution files.
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "jointhd-video"
-version = "0.4.0rc4"
+version = "1.0.0rc1"
 description = "Time-addressable evidence packs for long-video agents"
 readme = "README.md"
 license = {file = "LICENSE"}

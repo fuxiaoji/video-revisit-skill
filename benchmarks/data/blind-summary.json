@@ -1,0 +1,172 @@
+{
+  "groups": {
+    "glm-5.3-flash/chapter": {
+      "planned_sources": 20,
+      "attempted_sources": 20,
+      "complete_sources": 20,
+      "possible_per_arm": 40,
+      "uniform_semantic": 38,
+      "uniform_mechanical": 39,
+      "uniform_changed": 1,
+      "upstream_semantic": 39,
+      "upstream_mechanical": 38,
+      "upstream_changed": 1,
+      "joint_semantic": 39,
+      "joint_mechanical": 40,
+      "joint_changed": 1
+    },
+    "glm-5.4/chapter": {
+      "planned_sources": 18,
+      "attempted_sources": 18,
+      "complete_sources": 18,
+      "possible_per_arm": 36,
+      "joint_semantic": 35,
+      "joint_mechanical": 35,
+      "joint_changed": 0,
+      "upstream_semantic": 34,
+      "upstream_mechanical": 34,
+      "upstream_changed": 0,
+      "uniform_semantic": 33,
+      "uniform_mechanical": 32,
+      "uniform_changed": 1
+    },
+    "minimax/chapter": {
+      "planned_sources": 20,
+      "attempted_sources": 20,
+      "complete_sources": 20,
+      "possible_per_arm": 40,
+      "joint_semantic": 34,
+      "joint_mechanical": 33,
+      "joint_changed": 1,
+      "uniform_semantic": 29,
+      "uniform_mechanical": 30,
+      "uniform_changed": 1,
+      "upstream_semantic": 36,
+      "upstream_mechanical": 35,
+      "upstream_changed": 1
+    },
+    "minimax/compare": {
+      "planned_sources": 20,
+      "attempted_sources": 20,
+      "complete_sources": 20,
+      "possible_per_arm": 40,
+      "upstream_semantic": 30,
+      "upstream_mechanical": 28,
+      "upstream_changed": 6,
+      "uniform_semantic": 31,
+      "uniform_mechanical": 30,
+      "uniform_changed": 7,
+      "joint_semantic": 31,
+      "joint_mechanical": 35,
+      "joint_changed": 6
+    },
+    "minimax/detail": {
+      "planned_sources": 4,
+      "attempted_sources": 4,
+      "complete_sources": 4,
+      "possible_per_arm": 4,
+      "upstream_semantic": 3,
+      "upstream_mechanical": 3,
+      "upstream_changed": 0,
+      "joint_semantic": 2,
+      "joint_mechanical": 2,
+      "joint_changed": 0,
+      "uniform_semantic": 2,
+      "uniform_mechanical": 3,
+      "uniform_changed": 1
+    },
+    "minimax/fact": {
+      "planned_sources": 4,
+      "attempted_sources": 4,
+      "complete_sources": 4,
+      "possible_per_arm": 4,
+      "uniform_semantic": 2,
+      "uniform_mechanical": 2,
+      "uniform_changed": 0,
+      "upstream_semantic": 2,
+      "upstream_mechanical": 2,
+      "upstream_changed": 0,
+      "joint_semantic": 1,
+      "joint_mechanical": 2,
+      "joint_changed": 1
+    },
+    "minimax/overview": {
+      "planned_sources": 4,
+      "attempted_sources": 4,
+      "complete_sources": 3,
+      "possible_per_arm": 18,
+      "upstream_semantic": 4,
+      "upstream_mechanical": 8,
+      "upstream_changed": 3,
+      "joint_semantic": 1,
+      "joint_mechanical": 4,
+      "joint_changed": 2,
+      "uniform_semantic": 2,
+      "uniform_mechanical": 4,
+      "uniform_changed": 1
+    }
+  },
+  "paired": {
+    "minimax/compare/uniform": {
+      "ties": 13,
+      "losses": 3,
+      "wins": 4
+    },
+    "minimax/compare/upstream": {
+      "ties": 15,
+      "losses": 2,
+      "wins": 3
+    },
+    "glm-5.4/chapter/uniform": {
+      "ties": 16,
+      "wins": 2
+    },
+    "glm-5.4/chapter/upstream": {
+      "ties": 15,
+      "wins": 2,
+      "losses": 1
+    },
+    "glm-5.3-flash/chapter/uniform": {
+      "ties": 19,
+      "wins": 1
+    },
+    "glm-5.3-flash/chapter/upstream": {
+      "ties": 20
+    },
+    "minimax/chapter/uniform": {
+      "ties": 15,
+      "wins": 5
+    },
+    "minimax/chapter/upstream": {
+      "ties": 14,
+      "losses": 4,
+      "wins": 2
+    },
+    "minimax/detail/uniform": {
+      "ties": 4
+    },
+    "minimax/detail/upstream": {
+      "ties": 3,
+      "losses": 1
+    },
+    "minimax/overview/uniform": {
+      "ties": 2,
+      "losses": 1
+    },
+    "minimax/overview/upstream": {
+      "ties": 2,
+      "losses": 1
+    },
+    "minimax/fact/uniform": {
+      "ties": 3,
+      "losses": 1
+    },
+    "minimax/fact/upstream": {
+      "ties": 3,
+      "losses": 1
+    }
+  },
+  "actual_tariff_cny": 0.04035300000000002,
+  "review_model": "DeepSeek Flash, method-blind answers and fixed references",
+  "planned_groups": 90
+}

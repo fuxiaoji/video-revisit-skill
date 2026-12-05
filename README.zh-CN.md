@@ -1,6 +1,6 @@
 # JointHD 长视频理解
 
-用一张视觉证据页和简短时间轨迹了解长视频，再按时间读取原始分辨率画面。
+用真实视觉字典和时间轨迹浏览、搜索与回看长视频，已实测 150 分钟完整课程。支持现有视觉 Agent 直接读取本地证据，也可另配 DeepSeek、MiniMax、GLM 或 OpenAI 兼容接口。
 
 ```sh
 python -m pip install .
@@ -38,7 +38,7 @@ jointhd --notes lecture.srt study lecture.mp4 --state study.json --task evidence
 
 [课程板书](examples/demo-records/lecture.json) · [教程操作顺序](examples/demo-records/process.json) · [软件界面](examples/demo-records/software.json) · [两次场景比较](examples/demo-records/comparison.json) · [113 分钟视频连续阅读](examples/demo-records/long-session.json)。
 
-12 部视频的六轮 MiniMax M3 实验中，JointHD、均匀 16 帧和完整上游分别答对 10/12、6/12 和 8/12 道事实题。三臂共享原片工具。JointHD 累计输入较上游少 51.0%，较均匀页多 5.5%。[五个工作流](examples/APPLICATIONS.md) 提供实测记录。[150 分钟哈佛 CS50 演示](examples/APPLICATIONS.md#complete-programming-lecture) 提供从概览、事实搜索到原片取证的六步命令。
+20 部教学视频的六轮 MiniMax M3 实验中，JointHD 较上游多图工作流少用 50.0% 累计输入，较均匀 16 帧多 6.8%。三臂共享原片工具。[实验口径和复算](benchmarks/final-application.md) · [五个实测工作流](examples/APPLICATIONS.md) · [150 分钟哈佛 CS50 演示](examples/APPLICATIONS.md#complete-programming-lecture)
 
 ## 选择阅读方式
 

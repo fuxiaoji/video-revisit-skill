@@ -1,0 +1,234 @@
+[
+  {
+    "title": "lecture",
+    "source": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-8-solving-ax-b-row-reduced-form-r/",
+    "source_sha256": "bb8ed82fee3e6a9f5c11684d812752a659fa8a1573d9f8075223e52ce2209179",
+    "duration_seconds": 2839.0722,
+    "attribution": "MIT OpenCourseWare 18.06, Gilbert Strang",
+    "license": "https://ocw.mit.edu/pages/privacy-and-terms-of-use/",
+    "caption_source": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/4f62b189d98f56db8c0d2e3f6aa8fe80_9Q1q7s1jTzU.vtt",
+    "editing": "Frames were sampled and combined into contact sheets with observation times. Native PNGs preserve the decoded dimensions.",
+    "host_mode": "Open the evidence from the preview packets in a vision host. The measured sessions used separate frozen prompts and the reported provider.",
+    "focus": "chapter",
+    "model": "minimax",
+    "commands": [
+      "jointhd --samples 96 --notes captions.vtt study linear-algebra.mp4 --state study.json --output overview.json",
+      "jointhd --samples 96 --notes captions.vtt study linear-algebra.mp4 --state study.json --task chapter --start 519 --end 560 --output evidence.json"
+    ],
+    "first_coarse_index_s": 2.382343100000071,
+    "index_reused_when_measured": false,
+    "highlight": {
+      "turn": 2,
+      "task": "chapter",
+      "status": "ok",
+      "request": "What solvability condition is being written for Ax=b? State the condition and the matrix subspace.",
+      "answer": "The system Ax=b is solvable if and only if b is in the column space of A, denoted Col(A).",
+      "passed": false,
+      "hits": 1,
+      "items": 2,
+      "fact_hits": [
+        true,
+        false
+      ],
+      "provider_calls": 1,
+      "input": 1900,
+      "output": 56,
+      "reasoning": 0,
+      "wall_s": 2.9040922000003775,
+      "provider_cny": 0.0,
+      "read_requested": null,
+      "read_actual_s": null,
+      "citations": [
+        518.986,
+        527.194,
+        535.402,
+        543.61,
+        551.785,
+        559.993
+      ],
+      "address_verified": true
+    }
+  },
+  {
+    "title": "laboratory",
+    "source": "https://ocw.mit.edu/courses/5-310-laboratory-chemistry-fall-2019/resources/lecture-6-ellen-swallow-richards-part-2/",
+    "source_sha256": "7907fa6389296ba195556230496a6a078ad0769e0baa4ff30dd65d95565d0f1f",
+    "duration_seconds": 3045.609233333333,
+    "attribution": "MIT OpenCourseWare 5.310, John Dolhun",
+    "license": "https://ocw.mit.edu/pages/privacy-and-terms-of-use/",
+    "caption_source": "https://ocw.mit.edu/courses/5-310-laboratory-chemistry-fall-2019/8267925e006a5a87905b01431369e775_-l9SfGuZJYE.vtt",
+    "editing": "Frames were sampled and combined into contact sheets with observation times. Native PNGs preserve the decoded dimensions.",
+    "host_mode": "Open the evidence from the preview packets in a vision host. The measured sessions used separate frozen prompts and the reported provider.",
+    "focus": "chapter",
+    "model": "minimax",
+    "commands": [
+      "jointhd --samples 96 --notes captions.vtt study laboratory.mp4 --state study.json --output overview.json",
+      "jointhd --samples 96 --notes captions.vtt study laboratory.mp4 --state study.json --task chapter --start 567 --end 576 --output evidence.json"
+    ],
+    "first_coarse_index_s": 5.986378499999773,
+    "index_reused_when_measured": false,
+    "highlight": {
+      "turn": 2,
+      "task": "chapter",
+      "status": "ok",
+      "request": "What two variables label the plot, and does the curve rise or fall?",
+      "answer": "The plot labels dissolved oxygen (mg/L) on the y-axis and temperature (°C) on the x-axis. The curve falls as temperature rises.",
+      "passed": true,
+      "hits": 2,
+      "items": 2,
+      "fact_hits": [
+        true,
+        true
+      ],
+      "provider_calls": 1,
+      "input": 1925,
+      "output": 63,
+      "reasoning": 0,
+      "wall_s": 2.127099199999975,
+      "provider_cny": 0.0,
+      "read_requested": null,
+      "read_actual_s": null,
+      "citations": [
+        567.0,
+        568.802,
+        570.603,
+        572.405,
+        574.207,
+        576.009
+      ],
+      "address_verified": true
+    }
+  },
+  {
+    "title": "software",
+    "source": "https://ocw.mit.edu/courses/18-s997-introduction-to-matlab-programming-fall-2011/resources/lecture-3-using-files/",
+    "source_sha256": "81e6032e8efae5f6470be5141e51e0fb55c99708015a79c532e55b3503010255",
+    "duration_seconds": 634.8166666666667,
+    "attribution": "MIT OpenCourseWare 18.S997, Yossi Farjoun",
+    "license": "https://ocw.mit.edu/pages/privacy-and-terms-of-use/",
+    "caption_source": "https://ocw.mit.edu/courses/18-s997-introduction-to-matlab-programming-fall-2011/969d7ba4cd605975a757aa42856181c2_UKU1477cXVY.vtt",
+    "editing": "Frames were sampled and combined into contact sheets with observation times. Native PNGs preserve the decoded dimensions.",
+    "host_mode": "Open the evidence from the preview packets in a vision host. The measured sessions used separate frozen prompts and the reported provider.",
+    "focus": "chapter",
+    "model": "glm-5.3-flash",
+    "commands": [
+      "jointhd --samples 96 --notes captions.vtt study matlab.mp4 --state study.json --output overview.json",
+      "jointhd --samples 96 --notes captions.vtt study matlab.mp4 --state study.json --task chapter --start 235 --end 241 --output evidence.json"
+    ],
+    "first_coarse_index_s": 0.613757699999951,
+    "index_reused_when_measured": false,
+    "highlight": {
+      "turn": 2,
+      "task": "chapter",
+      "status": "ok",
+      "request": "What script name is typed and what happens the first time MATLAB tries to run it?",
+      "answer": "The script is named 'Fibbo'. When the user types 'Fibbo' at the command line, MATLAB fails with the error \"Undefined function or variable 'Fibbo'.\" The editor title bar also shows 'Fibbo.m' is unsaved/modified, and the narrator explains the failure is because Fibbo isn't available in the current folder (found by typing 'cd', which shows .../Documents/MATLAB).",
+      "passed": true,
+      "hits": 2,
+      "items": 2,
+      "fact_hits": [
+        true,
+        true
+      ],
+      "provider_calls": 1,
+      "input": 1862,
+      "output": 138,
+      "reasoning": 1,
+      "wall_s": 3.28429320000032,
+      "provider_cny": 0.001876,
+      "read_requested": null,
+      "read_actual_s": null,
+      "citations": [
+        235.0,
+        236.2,
+        237.4,
+        238.6,
+        239.8,
+        241.0
+      ],
+      "address_verified": true
+    }
+  },
+  {
+    "title": "long-study",
+    "source": "https://cs50.harvard.edu/x/2026/weeks/1/",
+    "source_sha256": "60f853b96ca475fa2b4d74001b280d245644e58f9028bbe3e82ee3af59a2fb85",
+    "duration_seconds": 9017.791666666666,
+    "attribution": "Harvard CS50x, David J. Malan",
+    "license": "https://cs50.harvard.edu/x/2026/license/",
+    "caption_source": "https://cdn.cs50.net/2025/fall/lectures/1/lang/en/lecture1.srt",
+    "editing": "Frames were sampled and combined into contact sheets with observation times. Native PNGs preserve the decoded dimensions.",
+    "host_mode": "Open the evidence from the preview packets in a vision host. The measured sessions used separate frozen prompts and the reported provider.",
+    "focus": "original",
+    "model": "minimax",
+    "commands": [
+      "jointhd --samples 96 --notes captions.srt study cs50-c.mp4 --state study.json --output overview.json",
+      "jointhd --samples 96 --notes captions.srt study cs50-c.mp4 --state study.json --task evidence --start 6761 --end 6765 --output evidence.json"
+    ],
+    "first_coarse_index_s": 1.3011983999999757,
+    "index_reused_when_measured": false,
+    "highlight": {
+      "turn": 6,
+      "task": "original",
+      "status": "local",
+      "request": "Return an original image at 6763 seconds.",
+      "bytes": 58606,
+      "pts": 83103744,
+      "actual_seconds": 6763.0,
+      "requested_seconds": 6763,
+      "passed": true,
+      "hits": 1,
+      "items": 1,
+      "provider_calls": 0,
+      "input": 0,
+      "output": 0,
+      "wall_s": 0.040899999999965075
+    }
+  },
+  {
+    "title": "comparison",
+    "source": "https://cs50.harvard.edu/x/2026/weeks/2/",
+    "source_sha256": "e8dc637f2aa78237d9677cfb562119f5227160e66624ff33f26ef5173d3bec47",
+    "duration_seconds": 8734.208333333334,
+    "attribution": "Harvard CS50x, David J. Malan",
+    "license": "https://cs50.harvard.edu/x/2026/license/",
+    "caption_source": "https://cdn.cs50.net/2025/fall/lectures/2/lang/en/lecture2.srt",
+    "editing": "Frames were sampled and combined into contact sheets with observation times. Native PNGs preserve the decoded dimensions.",
+    "host_mode": "Open the evidence from the preview packets in a vision host. The measured sessions used separate frozen prompts and the reported provider.",
+    "focus": "compare",
+    "model": "glm-5.3-flash",
+    "commands": [
+      "jointhd --samples 96 --notes captions.srt study cs50-arrays.mp4 --state study.json --output overview.json",
+      "jointhd --samples 96 --notes captions.srt study cs50-arrays.mp4 --state study.json --task compare --start 1092 --end 7097 --output evidence.json"
+    ],
+    "first_coarse_index_s": 1.3030361999999514,
+    "index_reused_when_measured": false,
+    "highlight": {
+      "turn": 4,
+      "task": "compare",
+      "status": "ok",
+      "request": "How does the text transformation in these two examples differ?",
+      "answer": "The two examples differ in whether the text is modified. In buggy.c (~1092s), the program passes the user's input straight through: printf(\"hello, %s\\n\", name) prints 'hello, David' unchanged. In string.c (~7097s), the program transforms the input: it loops over each character of the string with s[i] = toupper(s[i]) and prints it with %s, so 'Alice' is output as 'ALICE'. In short, the first prints the name as-is (echoing it), while the second applies a character-by-character uppercase transformation before printing. Small text sizes make exact character spellings somewhat uncertain, but the toupper loop and 'ALICE' output are legible.",
+      "passed": true,
+      "hits": 2,
+      "items": 2,
+      "fact_hits": [
+        true,
+        true
+      ],
+      "provider_calls": 1,
+      "input": 1950,
+      "output": 210,
+      "reasoning": 33,
+      "wall_s": 5.131082400000196,
+      "provider_cny": 0.002148,
+      "read_requested": null,
+      "read_actual_s": null,
+      "citations": [
+        1092.0,
+        7097.0
+      ],
+      "address_verified": true
+    }
+  }
+]

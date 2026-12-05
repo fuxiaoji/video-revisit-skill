@@ -20,4 +20,4 @@ The historical V5 release obtained 69 pairs on its 72-question prospective roste
 
 For a new portable run with a configured paid provider, prepare a JSON list of rows with `id`, `source`, `video`, `question`, `options`, and `answer`. Run `python benchmarks/run_panel.py panel.json results.csv --cache eval-cache --profile balanced --limit 20`. This uses the same CLI as a normal user. The limit is required, and the CSV and request cache let a repeated command resume. Choose a separate `fast` run to compare the package profiles. This portable workflow is distinct from the frozen paper reference.
 
-The [research profile guide](../docs/research-repro.md) describes the exact JPEG and prompt replay used to verify the installed implementation.
+The [research profile guide](../docs/research-repro.md) describes the exact JPEG and prompt replay used to verify the installed implementation. The [final application protocol and receipt replay](final-application.md) covers the six-turn instructional study, matching rules, blind grading and pricing scope.
