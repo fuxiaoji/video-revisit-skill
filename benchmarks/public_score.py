@@ -1,6 +1,7 @@
 """Score public benchmark receipts against the complete declared roster."""
 from collections import Counter, defaultdict
 from itertools import combinations
+from math import fsum
 from statistics import mean, median
 
 from jointhd.media import read_json
@@ -24,7 +25,7 @@ def summarize(rows, planned=None, verified_media=None):
               'invalid_answer':sum(not row['answer'] for row in valid),
               'mean_input':measure('input_tokens',mean),'mean_output':measure('output_tokens',mean),
               'mean_cached':measure('cached_tokens',mean),'mean_reasoning':measure('reasoning_tokens',mean),
-              'mean_tariff_cny':measure('tariff_cny',mean),'sum_tariff_cny':measure('tariff_cny',sum),
+              'mean_tariff_cny':measure('tariff_cny',mean),'sum_tariff_cny':measure('tariff_cny',fsum),
               'median_latency_s':measure('latency',median),
               'attempt_statuses':dict(Counter(row['status'] for row in rows))}
     if planned is not None:
@@ -124,7 +125,7 @@ def score_public(manifest, run, models, arms, *, receipts=None):
         if q['cohort']=='long-first300':
             all_data[(q['dataset'],q['official_split'],'long-first300')].append(q)
     charges = [read_json(path) for path in (run/'charges').glob('*.json')]
-    return {'tariff_settled_cny':sum(r['charged_cny'] for r in charges if r['charged_cny'] is not None),
-            'unconfirmed_reserve_cny':sum(r['reserve_cny'] for r in charges if r['charged_cny'] is None),
+    return {'tariff_settled_cny':fsum(r['charged_cny'] for r in charges if r['charged_cny'] is not None),
+            'unconfirmed_reserve_cny':fsum(r['reserve_cny'] for r in charges if r['charged_cny'] is None),
             'api_metered_receipts':sum(row['received'] for row in receipts),
             'scopes':{'/'.join(key):report(roster,receipts,models,arms) for key,roster in sorted(all_data.items())}}
