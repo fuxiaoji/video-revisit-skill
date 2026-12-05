@@ -59,3 +59,7 @@ jointhd expand video.mp4 G12 --pack pack.json --compare
 ## 复现公开基准
 
 [评测说明](benchmarks/README.md#official-public-benchmarks)提供 Video-MME 等官方数据集的版本链接、独立安装方式、四臂运行命令和评分方法。纯视觉评测中，U16 与 Atlas16 共享相同的首张 JPEG。逐题回执保存模型实际输入、输出和用量，并按完整题单保留缺失原片和请求失败。GLM 正式推理接受获准的标准 API 密钥及显式费用上限。
+
+![五款读出模型在同一 40 题上的输入节省与答对数](docs/model-input-tokens.svg)
+
+同一 40 题、32 部视频上，Balanced 相比完整上游的输入节省为 20.6%–77.7%。右侧同时显示答对数。Codex 一行包含宿主上下文，百分比均在同一个模型内计算。[各模型实测用量、U16 对照与复算数据](docs/model-benchmarks.md)。

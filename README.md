@@ -114,6 +114,10 @@ Provider receipts record actual usage. To attach a cost computed from the provid
 
 ## Benchmark results
 
+![Input-token reductions and correct answers for five readers on the same 40 questions](docs/model-input-tokens.svg)
+
+Across the same 40 questions from 32 videos, Balanced used 20.6–77.7% fewer input tokens than the upstream multiframe workflow. The accuracy trade-off varied by reader. [Per-model tokens, U16 baseline, and reproducible source data](docs/model-benchmarks.md).
+
 On a previously held-out 42-question video panel, supplying the time trace with fixed images and short text raised DeepSeek Flash accuracy from 19/42 to 26/42. The archived bridge study separately reports GLM-5.4 Atlas16 at 84/126, U16 at 84/126 and upstream at 79/126. Those are matched subsets. The [public benchmark guide](benchmarks/README.md#official-public-benchmarks) explains visual-only Video-MME evaluation, fixed rosters and how to reproduce the accuracy, coverage and tariff tables.
 
 On the four-way intersection of the prespecified Video-MME Long visual-only batch, Atlas16 scored 35/56 on GLM-5.3-Flash and 34/57 on GLM-5.4. The full upstream pack scored 35/56 and 37/57, respectively. Atlas16 reduced tariff-equivalent cost by 77.4% and 78.3% on those same questions. The register contains all 300 planned questions, including missing responses.
