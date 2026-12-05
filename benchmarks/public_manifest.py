@@ -198,19 +198,23 @@ def make_manifest(root, archives, local, staged, v2_archives):
     return {k:dict(v) for k,v in status.items()}
 
 
-def span(client, url, at, count, total):
+def span(client, mirror_client, url, at, count, total):
     last = at + count - 1
-    for attempt in range(3):
+    mirror_url = url.replace('https://huggingface.co/','https://hf-mirror.com/',1)
+    official,mirror = (client,url),(mirror_client,mirror_url)
+    order = (mirror,official,mirror) if getattr(mirror_client,'archive_route_selected',False) else (official,mirror,official)
+    for attempt,(session,origin) in enumerate(order):
         try:
-            with client.get(url,params={'download':'true','jointhd_range_verify':at,'attempt':attempt},
-                            headers={'Range':f'bytes={at}-{last}','Accept-Encoding':'identity'},
-                            timeout=(14,40),stream=True) as response:
+            with session.get(origin,params={'download':'true','jointhd_range_verify':f'{at}-{last}','attempt':attempt},
+                             headers={'Range':f'bytes={at}-{last}','Accept-Encoding':'identity'},
+                             timeout=(8,20),stream=True) as response:
                 if response.status_code == 206 and response.headers.get('Content-Range') == f'bytes {at}-{last}/{total}':
                     data = response.content
                     if len(data) == count:
+                        mirror_client.archive_route_selected = session is mirror_client
                         return data
-                if response.status_code in {401,403}:
-                    raise OSError(f'Official archive access returned HTTP {response.status_code}')
+                if response.status_code in {401,403,429}:
+                    raise OSError(f'Archive access returned HTTP {response.status_code}')
         except requests.RequestException:
             continue
     raise OSError(f'Official archive did not serve verified range {at}-{last} of {total}')
@@ -224,10 +228,11 @@ def fetch(source, entry, destination):
     offset, total = entry['zip_offset'], entry['archive_size']
     compressed = path.with_suffix('.zip-member.part')
     output = path.with_suffix('.mp4.part')
-    with requests.Session() as client:
-        raw = span(client, archive, offset, 30, total)
+    with requests.Session() as client, requests.Session() as mirror:
+        mirror.trust_env = False
+        raw = span(client,mirror,archive,offset,30,total)
         sig, _, flag, method, _, _, _, _, _, name, extra = struct.unpack('<IHHHHHIIIHH',raw)
-        member = span(client, archive, offset + 30, name, total).decode('utf8')
+        member = span(client,mirror,archive,offset+30,name,total).decode('utf8')
         if sig != 0x04034b50 or flag & 1 or method not in {0,8} or member != entry['member']:
             raise ValueError('ZIP local header does not match frozen index')
         start = offset + 30 + name + extra
@@ -236,9 +241,9 @@ def fetch(source, entry, destination):
         if previous > count:
             raise ValueError('Staged compressed member exceeds official length')
         with compressed.open('ab') as sink:
-            block = 12 * 1024 * 1024
+            block = 4 * 1024 * 1024
             for at in range(previous,count,block):
-                sink.write(span(client,archive,start+at,min(block,count-at),total))
+                sink.write(span(client,mirror,archive,start+at,min(block,count-at),total))
     decoder = zlib.decompressobj(-15) if method == 8 else None
     crc = 0
     with compressed.open('rb') as src, output.open('wb') as sink:
