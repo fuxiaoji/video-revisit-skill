@@ -1,5 +1,11 @@
 # Release notes
 
+## 0.3.0rc1
+
+- Address any observed dictionary occurrence and read nearby original frames. List the chapter directory or search timestamped notes.
+- Add named request profiles for the BigModel standard API, MiniMax and DeepSeek, alongside generic OpenAI-compatible endpoints.
+- Reuse a verified video digest across warm commands while the source file's identity and modification metadata remain unchanged.
+
 ## 0.2.0rc2
 
 - The portable `ask` profiles use a single clock time in the question to read nearby original frames. The evidence pack includes the actual source times.

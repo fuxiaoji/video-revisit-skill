@@ -27,6 +27,10 @@ def build_reference(video,state_path,output,method='gain',size=16,verify_source=
     result={'images':[str(base)],'image_sha256':[state['base_sha256']],
             'prompt':prompt,'question':state['question'],'source':state['source'],
             'profile':'research-repro','source_sha256':state['source_sha256'],'api_calls':0}
+    if not size and tier!='fast':
+        timeline=Path(output)/'balanced-timeline.json'
+        write_json(timeline,state['timeline'])
+        result['timeline']=str(timeline)
     if size:
         with np.load(asset('features'),allow_pickle=False) as features:
             updated=select_extra(features['vectors'],features['pts'],state['timeline'],state['ocr'],size,method,

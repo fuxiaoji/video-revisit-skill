@@ -7,8 +7,17 @@ import os
 from pathlib import Path
 import sqlite3
 import time
+from urllib.parse import urlsplit
 
 import httpx
+
+
+PROVIDERS = {
+    'glm': ('https://open.bigmodel.cn/api/paas/v4', 'max_tokens'),
+    'minimax': ('https://api.minimaxi.com/v1', 'max_completion_tokens'),
+    'deepseek': ('https://api.deepseek.com', 'max_tokens'),
+    'openai-compatible': ('', 'max_tokens'),
+}
 
 
 def make_prompt(pack):
@@ -39,12 +48,20 @@ def receipt_cost(usage):
 
 
 def answer(pack, cache, max_tokens=400):
-    url = os.environ.get('JOINTHD_API_BASE','').rstrip('/')
+    provider = os.environ.get('JOINTHD_PROVIDER','openai-compatible')
+    if provider not in PROVIDERS:
+        raise ValueError('Use glm, minimax, deepseek or openai-compatible for JOINTHD_PROVIDER')
+    default_url, default_limit = PROVIDERS[provider]
+    url = os.environ.get('JOINTHD_API_BASE',default_url).rstrip('/')
     model = os.environ.get('JOINTHD_MODEL')
     token = os.environ.get('JOINTHD_API_KEY')
     if not all((url,model,token)):
         raise ValueError('Set JOINTHD_API_BASE, JOINTHD_MODEL and JOINTHD_API_KEY to use --answer')
     endpoint = url if url.endswith('/chat/completions') else url+'/chat/completions'
+    if provider=='glm':
+        standard = urlsplit(endpoint)
+        if standard.hostname!='open.bigmodel.cn' or standard.path!='/api/paas/v4/chat/completions':
+            raise ValueError('The glm profile uses the BigModel standard inference endpoint')
     content = [{'type':'text','text':make_prompt(pack)}]
     research_deepseek = pack['profile']=='research-repro' and model in ('deepseek-flash','deepseek-v4-flash')
     detail = os.environ.get('JOINTHD_IMAGE_DETAIL') or ('original' if research_deepseek else None)
@@ -54,12 +71,16 @@ def answer(pack, cache, max_tokens=400):
         if detail:
             item['detail'] = detail
         content.append({'type':'image_url','image_url':item})
-    limit_field = os.environ.get('JOINTHD_MAX_TOKENS_FIELD','max_tokens')
+    limit_field = os.environ.get('JOINTHD_MAX_TOKENS_FIELD',default_limit)
     if limit_field not in ('max_tokens','max_completion_tokens'):
         raise ValueError('Use max_tokens or max_completion_tokens for JOINTHD_MAX_TOKENS_FIELD')
     payload = {'model':model,'messages':[{'role':'user','content':content}],limit_field:max_tokens}
     if os.environ.get('JOINTHD_THINKING_DISABLED')=='1':
         payload['thinking'] = {'type':'disabled'}
+    if provider=='glm':
+        payload.update(do_sample=False,thinking={'type':'enabled'},reasoning_effort='low')
+    if provider=='minimax':
+        payload.update(temperature=0,thinking={'type':'disabled'})
     if research_deepseek:
         payload['response_format']={'type':'json_object'}
         payload['temperature']=0
@@ -83,7 +104,7 @@ def answer(pack, cache, max_tokens=400):
                 reply = response.json()
                 message = reply['choices'][0]['message']
                 result = {'status':'ok','model':reply.get('model',model),'provider_id':reply.get('id'),
-                          'answer':message.get('content'),'usage':reply.get('usage'),
+                          'answer':message.get('content'),'usage':reply.get('usage'),'profile':provider,
                           'cost':receipt_cost(reply.get('usage'))}
         except (httpx.HTTPError,ValueError,KeyError,IndexError):
             result = {'status':'unconfirmed','model':model,'usage':None,'cost':None}

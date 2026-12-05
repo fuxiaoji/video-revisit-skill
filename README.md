@@ -13,6 +13,10 @@ jointhd ask lecture.mp4 "Where did the instructor explain why the experiment fai
 jointhd ask lecture.mp4 "What changes at 06:05?"
 jointhd ask lecture.mp4 "Which two procedures are demonstrated?" --profile quality
 jointhd inspect lecture.mp4 --start 360 --end 370
+jointhd overview lecture.mp4 --output pack.json
+jointhd chapters lecture.mp4 --pack pack.json
+jointhd expand lecture.mp4 G04 --pack pack.json
+jointhd expand lecture.mp4 G04 --pack pack.json --occurrence 1
 ```
 
 The default returns local JPEG or PNG paths and timestamped text for your current agent. For example, summarize a full lecture and ask a follow-up, then retrieve the original frame at the cited time. See the [verified demo](examples/README.md) and [中文说明](README.zh-CN.md).
@@ -54,6 +58,8 @@ Install the CLI, then place [the skill folder](skills/jointhd) in the host's ski
 ### Standalone API answer
 
 Set `JOINTHD_API_BASE`, `JOINTHD_MODEL`, and `JOINTHD_API_KEY` for an authorized Chat Completions vision endpoint. Use `JOINTHD_IMAGE_DETAIL` only when your endpoint supports the selected value. DeepSeek Flash has been exercised with standard JPEG input. Endpoint compatibility and cost can vary across accounts and model versions.
+
+`JOINTHD_PROVIDER` can supply the standard endpoint and request defaults for `deepseek`, `minimax`, or `glm`. For `glm`, use the BigModel standard API with an authorized inference key, `JOINTHD_MODEL=glm-5.4` or `glm-5.3-flash`, and `--max-tokens 1024`. For a custom authorized endpoint, keep the default `openai-compatible` profile and provide `JOINTHD_API_BASE`.
 
 ```sh
 jointhd summarize lecture.mp4 --answer --output summary.json

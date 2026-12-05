@@ -9,6 +9,9 @@ jointhd overview video.mp4
 jointhd summarize video.mp4
 jointhd ask video.mp4 "整个演示的结果是什么？"
 jointhd ask video.mp4 "06:05 时画面发生了什么？"
+jointhd overview video.mp4 --output pack.json
+jointhd chapters video.mp4 --pack pack.json
+jointhd expand video.mp4 G04 --pack pack.json --occurrence 1
 jointhd inspect video.mp4 --start 360 --end 370
 ```
 

@@ -10,6 +10,7 @@ import av
 import httpx
 
 from .index import build
+from .address import chapters, load_timeline, occurrences
 from .media import identity, write_json
 from .provider import answer
 from .reader import build_pack
@@ -46,6 +47,17 @@ def parser():
         sub.add_argument('--answer',action='store_true',help='Explicitly send the pack to a configured vision API')
         sub.add_argument('--max-tokens',type=int)
         sub.add_argument('--output',type=Path,help='Save the JSON result and any provider receipt')
+    for name in ('chapters','expand'):
+        sub=commands.add_parser(name)
+        sub.add_argument('video')
+        sub.add_argument('--pack',type=Path,required=True,help='A saved Balanced or Quality evidence JSON')
+        sub.add_argument('--output',type=Path)
+        if name=='expand':
+            sub.add_argument('code')
+            sub.add_argument('--occurrence',type=int)
+            sub.add_argument('--radius',type=float,default=4.)
+        else:
+            sub.add_argument('--query',default='',help='Search timestamped OCR and transcript notes')
     return p
 
 
@@ -82,6 +94,22 @@ def execute(args):
               'index_reused':reused,'index_seconds':index_s}
     if args.command=='index':
         result = {**common,'api_calls':0}
+    elif args.command in ('chapters','expand'):
+        trace=load_timeline(args.pack,data['sha256'])
+        result={**common,'command':args.command,'api_calls':0}
+        if args.command=='chapters':
+            result['chapters']=chapters(trace,data['notes'],args.query)
+        else:
+            found=occurrences(trace,args.code)
+            result['occurrences']=found
+            if args.occurrence is not None:
+                if not 1<=args.occurrence<=len(found) or not 1<=args.radius<=15:
+                    raise ValueError('Use a listed occurrence and a radius from 1 to 15 seconds')
+                observed=found[args.occurrence-1]
+                center=(observed['first_seconds']+observed['last_seconds'])/2
+                window=(max(0,center-args.radius),min(data['duration_s'],center+args.radius))
+                pack, pack_s=build_pack(path,root,data,'inspect',f'Observed occurrence of {args.code.upper()}',window=window)
+                result={**result,**pack,'command':'expand','pack_seconds':pack_s,'expanded':observed}
     else:
         region = (args.start,args.end) if args.command=='inspect' else None
         pack, pack_s = build_pack(path,root,data,args.command,getattr(args,'question',''),args.profile,args.context,region,args.additions)

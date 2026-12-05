@@ -4,6 +4,7 @@ from fractions import Fraction
 import hashlib
 import json
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from uuid import uuid4
 
 import av
@@ -11,14 +12,21 @@ import httpx
 from PIL import Image, ImageDraw, ImageOps
 
 
-def write_json(path, value):
+@contextmanager
+def publish_file(path):
     path.parent.mkdir(parents=True, exist_ok=True)
-    temp = path.with_name(f'.{path.name}.{uuid4().hex}.tmp')
+    with NamedTemporaryFile(prefix='.',suffix='.tmp',dir=path.parent,delete=False) as stream:
+        temp=Path(stream.name)
     try:
-        temp.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding='utf-8')
+        yield temp
         temp.replace(path)
     finally:
         temp.unlink(missing_ok=True)
+
+
+def write_json(path, value):
+    with publish_file(path) as temp:
+        temp.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding='utf-8')
 
 
 def read_json(path):
@@ -127,10 +135,5 @@ def contact_page(items, path):
             draw.rectangle((left+a*fit.width,top+b*fit.height,left+c*fit.width,top+d*fit.height),
                            outline=(255,197,70),width=3)
         draw.text((x+6,y+182), label, fill=(247,248,250))
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temp = path.with_name(f'.{path.stem}.{uuid4().hex}.jpg')
-    try:
-        image.save(temp, quality=90, optimize=True)
-        temp.replace(path)
-    finally:
-        temp.unlink(missing_ok=True)
+    with publish_file(path) as temp:
+        image.save(temp, format='JPEG', quality=90, optimize=True)

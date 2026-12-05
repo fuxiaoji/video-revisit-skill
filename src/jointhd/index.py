@@ -70,7 +70,7 @@ def read_notes(notes_path, source):
 def build(video, cache, *, samples=192, clip=None, notes=None, ocr=False):
     started = time.perf_counter()
     path = source_path(video,cache)
-    digest = identity(path)
+    digest = source_digest(path,cache)
     notes_digest, texts = read_notes(notes, path)
     signature = hashlib.sha256(repr((samples, identity(clip) if clip else None, notes_digest, ocr)).encode()).hexdigest()[:20]
     root = cache/'videos'/digest/signature
@@ -101,3 +101,23 @@ def build(video, cache, *, samples=192, clip=None, notes=None, ocr=False):
                 'sample_step_s':step,'observations':rows,'notes':sorted(texts,key=lambda r:r['start'])}
     write_json(dest,metadata)
     return path, root, metadata, False, time.perf_counter()-started
+
+
+def source_digest(path, cache):
+    """Reuse a verified content digest for an unchanged local file."""
+    def stamp():
+        stat=path.stat()
+        return [stat.st_dev,stat.st_ino,stat.st_size,stat.st_mtime_ns,stat.st_ctime_ns]
+
+    key=hashlib.sha256(str(path.absolute()).encode()).hexdigest()
+    receipt=cache/'source-digests'/f'{key}.json'
+    before=stamp()
+    if receipt.is_file():
+        saved=read_json(receipt)
+        if saved['stat']==before:
+            return saved['sha256']
+    digest=identity(path)
+    if stamp()!=before:
+        raise ValueError('The video changed while its content was checked')
+    write_json(receipt,{'stat':before,'sha256':digest})
+    return digest
