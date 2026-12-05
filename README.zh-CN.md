@@ -55,3 +55,7 @@ jointhd overview video.mp4 --profile atlas --output atlas.json
 jointhd expand video.mp4 T03 --pack atlas.json --occurrence 1
 jointhd expand video.mp4 G12 --pack pack.json --compare
 ```
+
+## 复现公开基准
+
+[评测说明](benchmarks/README.md#official-public-benchmarks)提供 Video-MME 等官方数据集的版本链接、独立安装方式、四臂运行命令和评分方法。纯视觉评测中，U16 与 Atlas16 共享相同的首张 JPEG。逐题回执保存模型实际输入、输出和用量，并按完整题单保留缺失原片和请求失败。GLM 正式推理接受获准的标准 API 密钥及显式费用上限。

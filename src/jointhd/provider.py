@@ -47,13 +47,13 @@ def receipt_cost(usage):
             'currency':os.environ.get('JOINTHD_CURRENCY','CNY'),'basis':'configured rate and provider receipt'}
 
 
-def answer(pack, cache, max_tokens=400):
+def answer(pack, cache, max_tokens=400, *, model=None, authorize=None):
     provider = os.environ.get('JOINTHD_PROVIDER','openai-compatible')
     if provider not in PROVIDERS:
         raise ValueError('Use glm, minimax, deepseek or openai-compatible for JOINTHD_PROVIDER')
     default_url, default_limit = PROVIDERS[provider]
     url = os.environ.get('JOINTHD_API_BASE',default_url).rstrip('/')
-    model = os.environ.get('JOINTHD_MODEL')
+    model = model or os.environ.get('JOINTHD_MODEL')
     token = os.environ.get('JOINTHD_API_KEY')
     if not all((url,model,token)):
         raise ValueError('Set JOINTHD_API_BASE, JOINTHD_MODEL and JOINTHD_API_KEY to use --answer')
@@ -88,6 +88,7 @@ def answer(pack, cache, max_tokens=400):
         payload['thinking']={'type':'disabled'}
     key = hashlib.sha256(json.dumps([endpoint,payload],sort_keys=True,ensure_ascii=False).encode()).hexdigest()
     cache.mkdir(parents=True,exist_ok=True)
+    pending = {'status':'unconfirmed','model':model,'usage':None,'cost':None,'receipt_key':key}
     with sqlite3.connect(cache/'answers.sqlite3',timeout=90) as db:
         db.execute('CREATE TABLE IF NOT EXISTS receipts (key TEXT PRIMARY KEY, body TEXT NOT NULL)')
         db.execute('BEGIN IMMEDIATE')
@@ -95,22 +96,34 @@ def answer(pack, cache, max_tokens=400):
         if row:
             result = json.loads(row[0])
             return {**result,'cache_hit':True,'api_calls':0,'incremental_cost':0}
-        started = time.perf_counter()
-        try:
-            with httpx.Client(timeout=85) as client:
-                response = client.post(endpoint,headers={'Authorization':'Bearer '+token},json=payload)
-            if not response.is_success:
-                result = {'status':f'http_{response.status_code}','model':model,'usage':None,'cost':None}
-            else:
-                reply = response.json()
-                message = reply['choices'][0]['message']
-                result = {'status':'ok','model':reply.get('model',model),'provider_id':reply.get('id'),
-                          'answer':message.get('content'),'usage':reply.get('usage'),'profile':provider,
-                          'cost':receipt_cost(reply.get('usage'))}
-        except (httpx.HTTPError,ValueError,KeyError,IndexError):
-            result = {'status':'unconfirmed','model':model,'usage':None,'cost':None}
-        result.update(receipt_key=key,api_seconds=time.perf_counter()-started)
-        if result['status']=='ok' or result['status']=='unconfirmed' or result['status'].startswith('http_5'):
-            db.execute('INSERT INTO receipts VALUES (?,?)',(key,json.dumps(result,ensure_ascii=False)))
-        return {**result,'cache_hit':False,'api_calls':1,
-                'incremental_cost':result['cost']['amount'] if result['cost'] is not None else None}
+        if authorize is not None and not authorize(key):
+            return {**pending,'status':'budget_deferred','api_calls':0,'incremental_cost':0}
+        # A committed claim prevents a retry after a crash or ambiguous response.
+        db.execute('INSERT INTO receipts VALUES (?,?)',(key,json.dumps(pending)))
+    started = time.perf_counter()
+    try:
+        with httpx.Client(timeout=85) as client:
+            response = client.post(endpoint,headers={'Authorization':'Bearer '+token},json=payload)
+        if not response.is_success:
+            try:
+                code = response.json().get('error', {}).get('code')
+            except (ValueError, AttributeError):
+                code = None
+            result = {**pending,'status':f'http_{response.status_code}','provider_code':code}
+        else:
+            reply = response.json()
+            message = reply['choices'][0]['message']
+            result = {'status':'ok','model':reply.get('model',model),'provider_id':reply.get('id'),
+                      'answer':message.get('content'),'usage':reply.get('usage'),'profile':provider,
+                      'finish_reason':reply['choices'][0].get('finish_reason'),
+                      'cost':receipt_cost(reply.get('usage'))}
+    except (httpx.HTTPError,ValueError,KeyError,IndexError,TypeError):
+        result = pending
+    result.update(receipt_key=key,api_seconds=time.perf_counter()-started)
+    with sqlite3.connect(cache/'answers.sqlite3',timeout=90) as db:
+        if result['status'].startswith('http_4'):
+            db.execute('DELETE FROM receipts WHERE key=?',(key,))
+        else:
+            db.execute('UPDATE receipts SET body=? WHERE key=?',(json.dumps(result,ensure_ascii=False),key))
+    return {**result,'cache_hit':False,'api_calls':1,
+            'incremental_cost':result['cost']['amount'] if result['cost'] is not None else None}

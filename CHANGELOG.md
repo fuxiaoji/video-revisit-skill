@@ -1,5 +1,11 @@
 # Release notes
 
+## 1.0.0rc2
+
+- Install the four-arm public benchmark runner and receipt scorer alongside the Skill.
+- Compare the shared U16 JPEG, Atlas16, Uniform 32 and the full upstream extractor with one visual-only answer per question.
+- Preserve official roster coverage and exact request reuse. Track standard GLM usage, tariff-based cost and unresolved requests against a user-set cap.
+
 ## 1.0.0rc1
 
 - Document the installed Lecture Notes, Find Evidence and Study Session workflows with real source examples.

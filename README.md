@@ -112,6 +112,10 @@ Provider receipts record actual usage. To attach a cost computed from the provid
 
 `--packing split` sends the same observations as two 1280×400 images per 4×4 page. Cell and dictionary codes keep their original numbering. In an eight-question calibration with MiniMax M3, the single-page and split layouts scored 5/8 and 6/8, with 2,080 and 2,118 mean input tokens. The default is the single-page layout.
 
+## Benchmark results
+
+On a previously held-out 42-question video panel, supplying the time trace with fixed images and short text raised DeepSeek Flash accuracy from 19/42 to 26/42. The archived bridge study separately reports GLM-5.4 Atlas16 at 84/126, U16 at 84/126 and upstream at 79/126. Those are matched subsets. The [public benchmark guide](benchmarks/README.md#official-public-benchmarks) explains visual-only Video-MME evaluation, fixed rosters and how to reproduce the accuracy, coverage and tariff tables.
+
 ## Research and citation
 
 *JointHD: Source-Addressable Visual Coding for Cost-Efficient Long-Video Agents*. Research manuscript in preparation. The [evaluation notes](benchmarks/README.md) give protocol and scope. Code is MIT-licensed. Video sources and separately acquired model files follow their respective terms.

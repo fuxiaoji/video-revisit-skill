@@ -4,6 +4,7 @@ import csv
 import json
 from pathlib import Path
 import re
+import sys
 
 from jointhd.cli import execute, parser as cli_parser
 
@@ -64,4 +65,8 @@ def main():
 
 
 if __name__=='__main__':
-    main()
+    if sys.argv[1:2] == ['public']:
+        from public_panel import main as public_main
+        public_main(sys.argv[2:])
+    else:
+        main()

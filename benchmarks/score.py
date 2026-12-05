@@ -3,6 +3,8 @@ import argparse
 import csv
 import json
 from collections import defaultdict
+from pathlib import Path
+import sys
 
 
 def score(path, planned):
@@ -24,6 +26,23 @@ def score(path, planned):
 
 
 if __name__=='__main__':
+    if sys.argv[1:2] == ['public']:
+        from public_panel import ARMS, PRICES
+        from public_score import score_public
+        from jointhd.media import read_json, write_json
+        parser=argparse.ArgumentParser(description='Score public benchmark receipts')
+        parser.add_argument('manifest',type=Path)
+        parser.add_argument('run',type=Path)
+        parser.add_argument('--output',type=Path,required=True)
+        parser.add_argument('--receipts-jsonl',type=Path,
+                            help='Recompute an exported snapshot using its anonymous projected manifest')
+        args=parser.parse_args(sys.argv[2:])
+        receipts = None
+        if args.receipts_jsonl:
+            with args.receipts_jsonl.open(encoding='utf-8') as stream:
+                receipts = [json.loads(line) for line in stream if line.strip()]
+        write_json(args.output,score_public(read_json(args.manifest),args.run,list(PRICES),list(ARMS),receipts=receipts))
+        sys.exit(0)
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('csv')
     parser.add_argument('--planned',type=int,required=True)

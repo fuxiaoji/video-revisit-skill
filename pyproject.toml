@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "jointhd-video"
-version = "1.0.0rc1"
+version = "1.0.0rc2"
 description = "Time-addressable evidence packs for long-video agents"
 readme = "README.md"
 license = {file = "LICENSE"}
@@ -15,6 +15,7 @@ dependencies = ["av>=12", "numpy>=1.26", "pillow>=10", "httpx>=0.27"]
 clip = ["onnxruntime>=1.18"]
 ocr = ["rapidocr-onnxruntime>=1.3"]
 test = ["pytest>=8"]
+benchmark = ["pyarrow>=14", "requests>=2.31"]
 
 [project.scripts]
 jointhd = "jointhd.cli:main"
@@ -24,3 +25,7 @@ where = ["src"]
 
 [tool.setuptools.data-files]
 "share/jointhd/skills/jointhd" = ["skills/jointhd/SKILL.md"]
+"share/jointhd/benchmarks" = [
+    "benchmarks/run_panel.py", "benchmarks/score.py",
+    "benchmarks/public_manifest.py", "benchmarks/public_panel.py", "benchmarks/public_score.py",
+]
