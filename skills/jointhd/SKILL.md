@@ -22,3 +22,5 @@ Example interaction. Summarize an hour-long lecture, answer what changed during 
 Start with `balanced` for ordinary questions. Use `--profile quality` for requests that need complementary scene evidence. A configured `research-repro` profile uses the paper codec with a frozen state or V5 preparation checkout. Use `inspect` for a requested closer original-source view or time-window evidence.
 
 Use `--packing split` when the configured reader benefits from receiving two shorter images per page. Read the halves in order and keep the original page, cell and dictionary numbers.
+
+Use `--profile atlas16` to keep a complete 16-frame overview and add one sampled observation per anchor interval. Use `atlas64` for a denser timeline when small cells are readable. Save the pack with `--output atlas.json`; `jointhd expand VIDEO T03 --pack atlas.json --occurrence 1` reads nearby original pixels from that pack's cell. To compare a repeated dictionary code, use `jointhd expand VIDEO G12 --pack overview.json --compare`. Open the two files under `evidence[].original` to check what changes between the first and last actual observations.

@@ -7,8 +7,9 @@ import time
 import numpy as np
 
 from .media import contact_page, read_at, read_json, seconds, write_json
+from .atlas import LEGEND, MODES, Sample, choices, observe, render
 from .timeline import assign, compact_trajectory, encode_runs, length_estimate, stamp
-from .progressive import page as extra_page,sample_jpegs,select_extra,trace as extended_trace
+from .progressive import page as extra_page,sample_jpegs,select_extra,trace as extended_trace,uniform_indices
 
 
 PROMPTS = {
@@ -75,9 +76,51 @@ def changed_box(frames):
     return (a,b,a+.45,b+.45)
 
 
+def atlas_pack(path, root, info, mode, kind, question, context):
+    started = time.perf_counter()
+    directory = root/'atlas-v1'
+    frozen = directory/'u16.json'
+    base = directory/'u16.jpg'
+    samples = [Sample(r['pts'],r['seconds']) for r in info['observations']]
+    duration = info['duration_s']
+    if not frozen.is_file() or not base.is_file():
+        if len(samples)<16:
+            raise ValueError('An atlas needs sixteen anchor observations. Increase --samples or use the fast profile.')
+        indices=sorted(uniform_indices([s.seconds for s in samples],list(range(len(samples))),16,duration))
+        anchors=[samples[i] for i in indices]
+        decoded=observe(path,info,anchors)
+        if any(s.pts not in decoded for s in anchors):
+            raise ValueError('An indexed U16 source observation is unavailable')
+        anchor_rows=[{'code':f'G{i:02d}','slot':i,'pts':s.pts,'seconds':s.seconds,'frame_id':f'pts:{s.pts}'}
+                     for i,s in enumerate(anchors,1)]
+        contact_page([(decoded[a['pts']],f"{a['code']} {a['seconds']:.2f}s",None)
+                      for a in anchor_rows],base)
+        write_json(frozen,anchor_rows)
+    anchor_rows=read_json(frozen)
+    anchors=[Sample(r['pts'],r['seconds']) for r in anchor_rows]
+    page=directory/f'{mode}.jpg'
+    manifest=directory/f'{mode}.json'
+    if not manifest.is_file() or not page.is_file():
+        evidence=render(path,info,anchors,choices(anchors,samples,duration,mode),mode,page)
+        write_json(manifest,{'video_sha256':info['sha256'],'time_base':info['time_base'],
+                             'duration_s':duration,'mode':mode,'anchors':anchor_rows,'observations':evidence})
+    evidence=read_json(manifest)['observations']
+    text='The first image contains sixteen chronological wide-field observations. '+LEGEND
+    notes=text_notes(info['notes'],question,duration,92)
+    if notes:
+        text+='\nMeasured OCR and transcript evidence:\n'+notes
+    return {'command':kind,'profile':mode,'video_sha256':info['sha256'],'duration_s':duration,
+            'images':[str(base),str(page)],'evidence':[*anchor_rows,*evidence],'atlas':str(manifest),
+            'text':text,'question':question,'context':context,'api_calls':0,
+            'build_seconds':time.perf_counter()-started}
+
+
 def build_pack(path,root,info,kind,question='',profile='balanced',context='',window=None,additions=16):
     started = time.perf_counter()
     prompt = PROMPTS.get(kind,question)
+    if profile in MODES and kind!='inspect':
+        packet=atlas_pack(path,root,info,profile,kind,prompt,context)
+        return packet,time.perf_counter()-started
     duration = info['duration_s']
     target = requested_time(prompt, duration) if kind == 'ask' else None
     pack_key = (3,kind,prompt,profile,context,window,additions)

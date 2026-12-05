@@ -28,3 +28,11 @@ jointhd inspect video.mp4 --start 360 --end 370
 使用 `--profile research-repro --reference-state reference-state.json` 可运行论文采用的编码器。参考状态包含冻结 V5 基础 JPEG 和本地索引。也可通过 `--reference-checkout` 指向已配置的 V5 科研环境从原片生成状态。两个模式默认只生成宿主可读的证据包。
 
 `--packing split` 可将每张 4×4 证据页按上下两行拆成两张 1280×400 图片，保留原格编号、时间戳和字典引用。默认整页传输；拆页是否划算取决于接口的实际回执。
+
+时间图谱保留完整 16 帧全景页，并附一张 640×400 观测页。Atlas16 每个基础锚点的时间区间最多加一帧，Atlas64 最多加四帧。标签对应实际求取的原片时间戳。选择图谱时可以直接让宿主读图。
+
+```sh
+jointhd overview video.mp4 --profile atlas16 --output atlas.json
+jointhd expand video.mp4 T03 --pack atlas.json --occurrence 1
+jointhd expand video.mp4 G12 --pack pack.json --compare
+```

@@ -23,6 +23,10 @@ def split_rows(pack, cache):
         original_digests.append(fingerprint)
         directory = cache / 'packing' / fingerprint
         with Image.open(original) as picture:
+            if picture.size==(640,400) and pack.get('atlas'):
+                images.append(str(original))
+                digests.append(fingerprint)
+                continue
             if picture.size != (1280, 800):
                 raise ValueError('Split packing requires 1280×800 evidence pages')
             for label, top in (('upper', 0), ('lower', 400)):
@@ -32,9 +36,10 @@ def split_rows(pack, cache):
                         picture.crop((0, top, 1280, top + 400)).save(temp, 'JPEG', quality=98, subsampling=0)
                 images.append(str(part))
                 digests.append(identity(part))
+    legend=LEGEND+(' The compact atlas is the final, intact image.' if pack.get('atlas') else '')
     result = {**pack, 'images': images, 'image_sha256': digests, 'full_pages': pack['images'],
               'full_page_sha256': original_digests, 'packing': 'split',
-              'prompt': LEGEND + '\n' + make_prompt(pack)}
+              'prompt': legend + '\n' + make_prompt(pack)}
     if 'text' in pack:
-        result['text'] = LEGEND + '\n' + pack['text']
+        result['text'] = legend + '\n' + pack['text']
     return result

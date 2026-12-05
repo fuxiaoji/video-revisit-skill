@@ -15,6 +15,26 @@ def load_timeline(path, video_sha256):
     return read_json(Path(path).parent / manifest['timeline'])
 
 
+def load_atlas(path, video_sha256):
+    pack=read_json(path)
+    if pack.get('video_sha256')!=video_sha256 or not pack.get('atlas'):
+        raise ValueError('Use an atlas pack generated from this source video')
+    atlas=read_json(Path(path).parent / pack['atlas'])
+    if atlas['video_sha256']!=video_sha256:
+        raise ValueError('The atlas belongs to another source video')
+    return atlas
+
+
+def atlas_occurrence(path, video_sha256, code):
+    atlas=load_atlas(path,video_sha256)
+    match=next((r for r in [*atlas['anchors'],*atlas['observations']]
+                if r['code'].upper()==code.upper()),None)
+    if match is None:
+        raise ValueError(f'{code} is absent from the atlas')
+    return [{'occurrence':1,'code':match['code'],'first_pts':match['pts'],'last_pts':match['pts'],
+             'first_seconds':match['seconds'],'last_seconds':match['seconds'],'sample_count':1}]
+
+
 def occurrences(timeline, code):
     code=code.upper()
     anchors=[*timeline['dictionary'],*timeline.get('added',[])]

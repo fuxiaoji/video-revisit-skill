@@ -17,6 +17,8 @@ jointhd overview lecture.mp4 --output pack.json
 jointhd chapters lecture.mp4 --pack pack.json
 jointhd expand lecture.mp4 G04 --pack pack.json
 jointhd expand lecture.mp4 G04 --pack pack.json --occurrence 1
+jointhd overview lecture.mp4 --profile atlas16 --output atlas.json
+jointhd expand lecture.mp4 T03 --pack atlas.json --occurrence 1
 ```
 
 The default returns local JPEG or PNG paths and timestamped text for your current agent. For example, summarize a full lecture and ask a follow-up, then retrieve the original frame at the cited time. See the [verified demo](examples/README.md) and [中文说明](README.zh-CN.md).
@@ -35,6 +37,8 @@ jointhd ask lecture.mp4 "QUESTION" --profile research-repro --reference-state re
 ```
 
 Add `--reference-tier fast` or `--reference-tier balanced` to match the single-page paper request. The portable profiles use a simpler base index and are distinct from these exact research profiles. The reference-state exporter and examples stay local when they contain private media paths. The package does not distribute model weights or benchmark media.
+
+The `extra4`, `atlas16` and `atlas64` profiles use the same 1280×800 uniform 16-frame overview from the shared index. They append one 640×400 JPEG with actual samples and time labels. Empty atlas cells have no available observation. A saved pack identifies each cell's measured PTS and lets you expand it at original resolution. `--profile research-repro --reference-tier atlas16` runs the atlas codec directly from the local index. Exact replay of historical JPEGs requires their frozen inputs.
 
 ## Install and use
 

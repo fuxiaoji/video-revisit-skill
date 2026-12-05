@@ -10,8 +10,9 @@ import av
 import httpx
 
 from .index import build
-from .address import chapters, load_timeline, occurrences
-from .media import identity, write_json
+from .address import atlas_occurrence, chapters, load_atlas, load_timeline, occurrences
+from .atlas import MODES
+from .media import contact_page, identity, read_at, read_json, seconds, write_json
 from .packing import split_rows
 from .provider import answer
 from .reader import build_pack
@@ -37,11 +38,11 @@ def parser():
             sub.add_argument('--start',type=float,required=True)
             sub.add_argument('--end',type=float,required=True)
             sub.add_argument('--question',default='Describe the visible evidence in this specific time window.')
-        sub.add_argument('--profile',choices=['fast','balanced','quality','research-repro'],default='balanced')
+        sub.add_argument('--profile',choices=['fast','balanced','quality','research-repro',*MODES],default='balanced')
         sub.add_argument('--reference-state',type=Path,help='Frozen paper index and first page prepared from this video')
         sub.add_argument('--reference-checkout',type=Path,default=os.environ.get('JOINTHD_V5'),help='Prepare paper state using a V5 checkout')
         sub.add_argument('--choices-json',default='[]',help='Optional answer choices for the paper profile')
-        sub.add_argument('--reference-tier',choices=['fast','balanced','quality'],default='quality')
+        sub.add_argument('--reference-tier',choices=['fast','balanced','quality',*MODES],default='quality')
         sub.add_argument('--expansion',choices=['gain','focused','uniform'],default='gain')
         sub.add_argument('--additions',type=int,choices=[8,16],default=16)
         sub.add_argument('--context',default='',help='Optional earlier conversation context')
@@ -53,20 +54,49 @@ def parser():
     for name in ('chapters','expand'):
         sub=commands.add_parser(name)
         sub.add_argument('video')
-        sub.add_argument('--pack',type=Path,required=True,help='A saved Balanced or Quality evidence JSON')
+        sub.add_argument('--pack',type=Path,required=True,help='A saved JointHD evidence JSON with time addresses')
         sub.add_argument('--output',type=Path)
         if name=='expand':
             sub.add_argument('code')
-            sub.add_argument('--occurrence',type=int)
+            selection=sub.add_mutually_exclusive_group()
+            selection.add_argument('--occurrence',type=int)
+            selection.add_argument('--compare',action='store_true',help='Read the earliest and latest observed match')
             sub.add_argument('--radius',type=float,default=4.)
         else:
             sub.add_argument('--query',default='',help='Search timestamped OCR and transcript notes')
     return p
 
 
+def compare_occurrences(path, root, info, code, found):
+    if not found or found[0]['first_pts']==found[-1]['last_pts']:
+        raise ValueError('Choose a dictionary code with at least two observed matches')
+    selected=(found[0],found[-1])
+    directory=root/'comparisons'/f"{code.upper()}-{selected[0]['first_pts']}-{selected[-1]['last_pts']}"
+    directory.mkdir(parents=True,exist_ok=True)
+    targets=[selected[0]['first_seconds'],selected[-1]['last_seconds']]
+    decoded=dict(read_at(path,info,targets))
+    if len(decoded)<2:
+        raise ValueError('Could not decode one distinct frame at each requested occurrence')
+    evidence=[]
+    for i,(pts, image) in enumerate(sorted(decoded.items()),1):
+        dest=directory/f'original-{i}.png'
+        image.save(dest)
+        evidence.append({'pts':pts,'seconds':seconds(pts,info),'frame_id':f'pts:{pts}','original':str(dest),
+                         'width':image.width,'height':image.height})
+    page=directory/'compare.jpg'
+    contact_page([(image,f"{item['seconds']:.3f}s",None)
+                  for item, image in zip(evidence,[decoded[p] for p in sorted(decoded)])],page)
+    return {'images':[str(page)],'evidence':evidence,'compared':list(selected),
+            'text':'Compare the two real observations and describe their visible differences.'}
+
+
 def execute(args):
     began = time.perf_counter()
     cache = args.cache.expanduser().resolve()
+    if getattr(args,'profile',None)=='research-repro' and args.reference_tier in MODES:
+        if args.reference_state:
+            raise ValueError('The atlas research tiers use the shared source index directly')
+        args.profile=args.reference_tier
     if args.command!='inspect' and (getattr(args,'profile',None)=='research-repro' or getattr(args,'reference_state',None)):
         if not args.reference_state:
             if not args.reference_checkout:
@@ -100,14 +130,24 @@ def execute(args):
     if args.command=='index':
         result = {**common,'api_calls':0}
     elif args.command in ('chapters','expand'):
-        trace=load_timeline(args.pack,data['sha256'])
         result={**common,'command':args.command,'api_calls':0}
+        supplied=read_json(args.pack)
         if args.command=='chapters':
+            if supplied.get('atlas'):
+                atlas=load_atlas(args.pack,data['sha256'])
+                trace={**atlas,'observations':sorted([*atlas['anchors'],*atlas['observations']],key=lambda r:r['pts'])}
+            else:
+                trace=load_timeline(args.pack,data['sha256'])
             result['chapters']=chapters(trace,data['notes'],args.query)
         else:
-            found=occurrences(trace,args.code)
+            if supplied.get('atlas'):
+                found=atlas_occurrence(args.pack,data['sha256'],args.code)
+            else:
+                found=occurrences(load_timeline(args.pack,data['sha256']),args.code)
             result['occurrences']=found
-            if args.occurrence is not None:
+            if args.compare:
+                result.update(compare_occurrences(path,root,data,args.code,found))
+            elif args.occurrence is not None:
                 if not 1<=args.occurrence<=len(found) or not 1<=args.radius<=15:
                     raise ValueError('Use a listed occurrence and a radius from 1 to 15 seconds')
                 observed=found[args.occurrence-1]
