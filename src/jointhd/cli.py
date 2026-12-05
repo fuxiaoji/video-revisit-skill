@@ -12,7 +12,7 @@ import httpx
 from .index import build
 from .address import atlas_occurrence, chapters, load_atlas, load_timeline, occurrences
 from .atlas import MODES
-from .media import contact_page, identity, read_at, read_json, seconds, write_json
+from .media import contact_page, identity, publish_file, read_at, read_json, seconds, write_json
 from .packing import split_rows
 from .provider import answer
 from .reader import build_pack
@@ -72,6 +72,11 @@ def compare_occurrences(path, root, info, code, found):
         raise ValueError('Choose a dictionary code with at least two observed matches')
     selected=(found[0],found[-1])
     directory=root/'comparisons'/f"{code.upper()}-{selected[0]['first_pts']}-{selected[-1]['last_pts']}"
+    receipt=directory/'comparison.json'
+    if receipt.is_file():
+        cached=read_json(receipt)
+        if all(Path(path).is_file() for path in [*cached['images'],*(r['original'] for r in cached['evidence'])]):
+            return cached
     directory.mkdir(parents=True,exist_ok=True)
     targets=[selected[0]['first_seconds'],selected[-1]['last_seconds']]
     decoded=dict(read_at(path,info,targets))
@@ -80,14 +85,17 @@ def compare_occurrences(path, root, info, code, found):
     evidence=[]
     for i,(pts, image) in enumerate(sorted(decoded.items()),1):
         dest=directory/f'original-{i}.png'
-        image.save(dest)
+        with publish_file(dest) as temp:
+            image.save(temp,'PNG')
         evidence.append({'pts':pts,'seconds':seconds(pts,info),'frame_id':f'pts:{pts}','original':str(dest),
                          'width':image.width,'height':image.height})
     page=directory/'compare.jpg'
     contact_page([(image,f"{item['seconds']:.3f}s",None)
                   for item, image in zip(evidence,[decoded[p] for p in sorted(decoded)])],page)
-    return {'images':[str(page)],'evidence':evidence,'compared':list(selected),
+    result={'images':[str(page)],'evidence':evidence,'compared':list(selected),
             'text':'Compare the two real observations and describe their visible differences.'}
+    write_json(receipt,result)
+    return result
 
 
 def execute(args):
