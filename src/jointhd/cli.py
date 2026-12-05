@@ -1,8 +1,10 @@
 """Command-line interface for reusable long-video evidence packs."""
 import argparse
 import json
+import math
 import os
 from pathlib import Path
+import re
 import sys
 import time
 
@@ -17,6 +19,24 @@ from .packing import split_rows
 from .provider import answer
 from .reader import build_pack
 from .reference import build_reference
+
+
+def clock_seconds(value):
+    if ':' in value:
+        if not re.fullmatch(r'(?:\d+:)?\d+:[0-5]\d(?:\.\d+)?',value):
+            raise argparse.ArgumentTypeError('Use seconds, MM:SS, or HH:MM:SS')
+        fields=[float(part) for part in value.split(':')]
+        if len(fields)==3 and fields[1]>=60:
+            raise argparse.ArgumentTypeError('Minutes must be below 60 when hours are given')
+        seconds_value=sum(part*60**i for i,part in enumerate(reversed(fields)))
+    else:
+        try:
+            seconds_value=float(value)
+        except ValueError:
+            raise argparse.ArgumentTypeError('Use seconds, MM:SS, or HH:MM:SS') from None
+    if not math.isfinite(seconds_value) or seconds_value<0:
+        raise argparse.ArgumentTypeError('Time must be finite and nonnegative')
+    return seconds_value
 
 
 def parser():
@@ -35,10 +55,10 @@ def parser():
         if name=='ask':
             sub.add_argument('question')
         if name=='inspect':
-            sub.add_argument('--start',type=float,required=True)
-            sub.add_argument('--end',type=float,required=True)
+            sub.add_argument('--start',type=clock_seconds,required=True,help='Seconds or a clock time')
+            sub.add_argument('--end',type=clock_seconds,required=True,help='Seconds or a clock time')
             sub.add_argument('--question',default='Describe the visible evidence in this specific time window.')
-        sub.add_argument('--profile',choices=['fast','balanced','quality','research-repro',*MODES],default='balanced')
+        sub.add_argument('--profile',choices=['fast','balanced','atlas','quality','research-repro',*MODES],default='balanced')
         sub.add_argument('--reference-state',type=Path,help='Frozen paper index and first page prepared from this video')
         sub.add_argument('--reference-checkout',type=Path,default=os.environ.get('JOINTHD_V5'),help='Prepare paper state using a V5 checkout')
         sub.add_argument('--choices-json',default='[]',help='Optional answer choices for the paper profile')
@@ -101,6 +121,8 @@ def compare_occurrences(path, root, info, code, found):
 def execute(args):
     began = time.perf_counter()
     cache = args.cache.expanduser().resolve()
+    if getattr(args,'profile',None)=='atlas':
+        args.profile='atlas16'
     if getattr(args,'profile',None)=='research-repro' and args.reference_tier in MODES:
         if args.reference_state:
             raise ValueError('The atlas research tiers use the shared source index directly')

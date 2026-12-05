@@ -12,7 +12,7 @@ jointhd ask video.mp4 "06:05 时画面发生了什么？"
 jointhd overview video.mp4 --output pack.json
 jointhd chapters video.mp4 --pack pack.json
 jointhd expand video.mp4 G04 --pack pack.json --occurrence 1
-jointhd inspect video.mp4 --start 360 --end 370
+jointhd inspect video.mp4 --start 06:00 --end 06:10
 ```
 
 默认由本地工具生成证据包，宿主 Agent 读取 `images` 和 `text`，并据此回答。需要独立调用多模态 API 时，按英文说明配置接口后添加 `--answer`。`--notes` 可接已有 SRT 或带时间戳的 OCR/ASR JSON。安装 OCR 扩展后可通过 `--ocr` 本地识字。
@@ -32,7 +32,7 @@ jointhd inspect video.mp4 --start 360 --end 370
 时间图谱保留完整 16 帧全景页，并附一张 640×400 观测页。Atlas16 每个基础锚点的时间区间最多加一帧，Atlas64 最多加四帧。标签对应实际求取的原片时间戳。选择图谱时可以直接让宿主读图。
 
 ```sh
-jointhd overview video.mp4 --profile atlas16 --output atlas.json
+jointhd overview video.mp4 --profile atlas --output atlas.json
 jointhd expand video.mp4 T03 --pack atlas.json --occurrence 1
 jointhd expand video.mp4 G12 --pack pack.json --compare
 ```

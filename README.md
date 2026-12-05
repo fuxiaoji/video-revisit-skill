@@ -1,10 +1,10 @@
 # JointHD
 
-Understand a long video with one image, a compact time trace, and original frames when you need a closer look.
+Browse complete one- to two-hour videos, ask follow-up questions, and return original-resolution evidence at a specific time. Your existing image-capable agent can read the local evidence packs. The optional API mode supports DeepSeek, MiniMax, GLM, and compatible OpenAI-style vision endpoints.
 
 ![JointHD evidence flow](docs/flow.svg)
 
-On 42 questions from 14 videos, frozen JointHD D and the matched upstream Skill each answered 26 correctly. D used **69.8% fewer input tokens** and **65.2% less standardized API cost**. The progressive tier preserves the first page and adds frames for previously unrepresented observations. On the separate 72-question development panel, it answered 46 correctly, compared with 44 for a same-size even addition and 42 for frozen D. See [the evaluation](benchmarks/README.md) for measured uniform controls and limits.
+On 42 questions from 14 videos, JointHD and the matched upstream Skill each answered 26 correctly. JointHD used **69.8% fewer input tokens** and **65.2% less standardized API cost** in that cohort. The [evaluation](benchmarks/README.md) documents the measured settings and uniform baselines.
 
 ```sh
 python -m pip install .
@@ -12,16 +12,16 @@ jointhd summarize lecture.mp4
 jointhd ask lecture.mp4 "Where did the instructor explain why the experiment failed?"
 jointhd ask lecture.mp4 "What changes at 06:05?"
 jointhd ask lecture.mp4 "Which two procedures are demonstrated?" --profile quality
-jointhd inspect lecture.mp4 --start 360 --end 370
+jointhd inspect lecture.mp4 --start 06:00 --end 06:10
 jointhd overview lecture.mp4 --output pack.json
 jointhd chapters lecture.mp4 --pack pack.json
 jointhd expand lecture.mp4 G04 --pack pack.json
 jointhd expand lecture.mp4 G04 --pack pack.json --occurrence 1
-jointhd overview lecture.mp4 --profile atlas16 --output atlas.json
+jointhd overview lecture.mp4 --profile atlas --output atlas.json
 jointhd expand lecture.mp4 T03 --pack atlas.json --occurrence 1
 ```
 
-The default returns local JPEG or PNG paths and timestamped text for your current agent. For example, summarize a full lecture and ask a follow-up, then retrieve the original frame at the cited time. See the [verified demo](examples/README.md) and [中文说明](README.zh-CN.md).
+The default returns local JPEG or PNG paths and timestamped text for your current agent. Start with a full-video summary, follow up on a section, then retrieve the original frame at the cited time. See the [verified workflows](examples/README.md) and [中文说明](README.zh-CN.md).
 
 In the installed demo, a 31-minute video produced a two-page dictionary and a trace including `08:30–08:55 G06 ×3` and `10:00–11:04 G05 ×6`. The follow-up located a cat next to the yoga mat at 636 seconds. JointHD returned the original 1280×720 frame at 636.503 seconds with a local command.
 
@@ -29,6 +29,7 @@ In the installed demo, a 31-minute video produced a two-page dictionary and a tr
 
 - `fast` returns one page and compact measured text.
 - `balanced` includes a trace of which scene anchor each observation matches.
+- `atlas` preserves a uniform 16-frame overview and adds a page of real time samples. Use `inspect` for a native-resolution detail at a known time.
 - `quality` keeps the base JPEG and adds a page of up to 16 observed frames. Choose `--additions 8` for a smaller search. Both observed sizes can have the same image-token cost when the provider bills by image dimensions.
 - `research-repro` uses the same V6 selection, exact-PTS renderer and trace serializer as the paper. A frozen reference state supplies the V5 base JPEG, aligned feature index and measured text. Without a state, point `--reference-checkout` at the original V5 implementation and configure its local dependencies to prepare one from the source video.
 
@@ -75,4 +76,4 @@ Provider receipts record actual usage. To attach a cost computed from the provid
 
 ## Research and citation
 
-*JointHD: Visual Dictionary and Temporal Trace Coding for Cost-Efficient Long-Video Agents*. Research manuscript in preparation. The [evaluation notes](benchmarks/README.md) give protocol and scope. Code is MIT-licensed. Video sources and separately acquired model files follow their respective terms.
+*JointHD: Source-Addressable Visual Coding for Cost-Efficient Long-Video Agents*. Research manuscript in preparation. The [evaluation notes](benchmarks/README.md) give protocol and scope. Code is MIT-licensed. Video sources and separately acquired model files follow their respective terms.

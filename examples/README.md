@@ -17,3 +17,5 @@ In a 31-minute yoga video, a Codex host using the installed CLI summarized the p
 ## Two-page research profile
 
 The installed research profile processed the same original from a cold cache. A later run used the explicit elapsed-seconds instruction and summarized standing poses, mat work, and the final title card. When asked what appeared by the mat at 636 seconds, it reported a cat and the instructor holding a standing pose with hands together. A local time-window request returned 1280×720 source frames including 636.503 seconds. The revised summary used 1,801 input tokens and the contextual follow-up used 1,794. Each used one model call. The local frame request used zero.
+
+See [five real long-video workflows](APPLICATIONS.md) for lectures, technical procedures, software interfaces, repeat scenes, and extended reading.
