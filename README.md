@@ -67,6 +67,8 @@ jointhd summarize lecture.mp4 --answer --output summary.json
 
 Provider receipts record actual usage. To attach a cost computed from the provider's tariff, configure `JOINTHD_INPUT_PER_MILLION`, `JOINTHD_CACHED_INPUT_PER_MILLION`, `JOINTHD_OUTPUT_PER_MILLION`, and `JOINTHD_CURRENCY`. Exact matching paid requests use the existing receipt. The host mode makes zero model API calls from the CLI.
 
+`--packing split` sends the same observations as two 1280×400 images per 4×4 page. Cell and dictionary codes keep their original numbering. In an eight-question calibration with MiniMax M3, the single-page and split layouts scored 5/8 and 6/8, with 2,080 and 2,118 mean input tokens. The default is the single-page layout.
+
 ## Research and citation
 
 *JointHD: Visual Dictionary and Temporal Trace Coding for Cost-Efficient Long-Video Agents*. Research manuscript in preparation. The [evaluation notes](benchmarks/README.md) give protocol and scope. Code is MIT-licensed. Video sources and separately acquired model files follow their respective terms.

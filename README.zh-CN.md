@@ -26,3 +26,5 @@ jointhd inspect video.mp4 --start 360 --end 370
 `fast` 生成单页图片及紧凑文本，`balanced` 再附上视觉字典时间轨迹，`quality` 按真实观测的未匹配覆盖收益追加一页。现有已匹配观测保持原编号。`--additions 8` 或 `--additions 16` 控制候选数量。
 
 使用 `--profile research-repro --reference-state reference-state.json` 可运行论文采用的编码器。参考状态包含冻结 V5 基础 JPEG 和本地索引。也可通过 `--reference-checkout` 指向已配置的 V5 科研环境从原片生成状态。两个模式默认只生成宿主可读的证据包。
+
+`--packing split` 可将每张 4×4 证据页按上下两行拆成两张 1280×400 图片，保留原格编号、时间戳和字典引用。默认整页传输；拆页是否划算取决于接口的实际回执。

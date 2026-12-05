@@ -60,7 +60,8 @@ def answer(pack, cache, max_tokens=400):
     endpoint = url if url.endswith('/chat/completions') else url+'/chat/completions'
     if provider=='glm':
         standard = urlsplit(endpoint)
-        if standard.hostname!='open.bigmodel.cn' or standard.path!='/api/paas/v4/chat/completions':
+        if (standard.scheme!='https' or standard.hostname!='open.bigmodel.cn'
+                or standard.port not in (None,443) or standard.path!='/api/paas/v4/chat/completions'):
             raise ValueError('The glm profile uses the BigModel standard inference endpoint')
     content = [{'type':'text','text':make_prompt(pack)}]
     research_deepseek = pack['profile']=='research-repro' and model in ('deepseek-flash','deepseek-v4-flash')

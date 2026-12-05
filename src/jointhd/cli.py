@@ -12,6 +12,7 @@ import httpx
 from .index import build
 from .address import chapters, load_timeline, occurrences
 from .media import identity, write_json
+from .packing import split_rows
 from .provider import answer
 from .reader import build_pack
 from .reference import build_reference
@@ -46,6 +47,8 @@ def parser():
         sub.add_argument('--context',default='',help='Optional earlier conversation context')
         sub.add_argument('--answer',action='store_true',help='Explicitly send the pack to a configured vision API')
         sub.add_argument('--max-tokens',type=int)
+        sub.add_argument('--packing',choices=['single','split'],default='single',
+                         help='Keep each evidence page intact or send its two row halves')
         sub.add_argument('--output',type=Path,help='Save the JSON result and any provider receipt')
     for name in ('chapters','expand'):
         sub=commands.add_parser(name)
@@ -80,6 +83,8 @@ def execute(args):
                                args.expansion,size,tier=tier)
         if getattr(args,'question',result['question'])!=result['question']:
             raise ValueError('This reference state was generated for a different question')
+        if args.packing=='split':
+            result=split_rows(result,cache)
         if args.answer:
             result['receipt']=answer(result,cache,args.max_tokens or (570 if args.command=='summarize' else 152))
             result['api_calls']=result['receipt']['api_calls']
@@ -113,6 +118,8 @@ def execute(args):
     else:
         region = (args.start,args.end) if args.command=='inspect' else None
         pack, pack_s = build_pack(path,root,data,args.command,getattr(args,'question',''),args.profile,args.context,region,args.additions)
+        if args.packing=='split':
+            pack=split_rows(pack,cache)
         result = {**common,**pack,'pack_seconds':pack_s}
         if args.answer:
             result['receipt'] = answer(pack,cache,args.max_tokens or 400)
