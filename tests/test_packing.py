@@ -2,6 +2,7 @@ from pathlib import Path
 
 from PIL import Image
 
+from jointhd.media import identity
 from jointhd.packing import split_rows
 
 
@@ -16,6 +17,8 @@ def test_split_preserves_page_order_and_references(tmp_path):
 
     assert split['timeline'] == packet['timeline']
     assert split['full_pages'] == packet['images']
+    assert split['full_page_sha256'] == [identity(path)]
+    assert split['image_sha256'] == [identity(Path(part)) for part in split['images']]
     assert split['prompt'].endswith(packet['prompt'])
     for half, color in zip(split['images'], [0, 2], strict=True):
         with Image.open(half) as image:

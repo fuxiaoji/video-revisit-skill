@@ -16,8 +16,12 @@ LEGEND = (
 def split_rows(pack, cache):
     """Keep the evidence and row-major order while halving the height of each image."""
     images = []
+    digests = []
+    original_digests = []
     for original in map(Path, pack['images']):
-        directory = cache / 'packing' / identity(original)
+        fingerprint = identity(original)
+        original_digests.append(fingerprint)
+        directory = cache / 'packing' / fingerprint
         with Image.open(original) as picture:
             if picture.size != (1280, 800):
                 raise ValueError('Split packing requires 1280×800 evidence pages')
@@ -27,7 +31,9 @@ def split_rows(pack, cache):
                     with publish_file(part) as temp:
                         picture.crop((0, top, 1280, top + 400)).save(temp, 'JPEG', quality=98, subsampling=0)
                 images.append(str(part))
-    result = {**pack, 'images': images, 'full_pages': pack['images'], 'packing': 'split',
+                digests.append(identity(part))
+    result = {**pack, 'images': images, 'image_sha256': digests, 'full_pages': pack['images'],
+              'full_page_sha256': original_digests, 'packing': 'split',
               'prompt': LEGEND + '\n' + make_prompt(pack)}
     if 'text' in pack:
         result['text'] = LEGEND + '\n' + pack['text']
