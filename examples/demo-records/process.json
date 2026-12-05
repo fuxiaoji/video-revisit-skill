@@ -1,0 +1,166 @@
+{
+  "public_source": "https://www.youtube.com/watch?v=lVeNTofDB2k",
+  "video_minutes": 34.126,
+  "tested_model": "MiniMax M3",
+  "profile": "atlas16",
+  "highlight_turn": "fact",
+  "study_scope": "Previously recorded six-turn application pilot.",
+  "install": "python -m pip install .",
+  "source_instructions": "Save an authorized copy of the full original under the filename used here.",
+  "commands": [
+    "jointhd --samples 96 overview coffee.mp4 --profile atlas16 --output pack.json",
+    "jointhd --samples 96 inspect coffee.mp4 --start 21:27 --end 21:33 --output evidence.json"
+  ],
+  "host_mode": "Open the images named in pack.json and read its text in a vision-capable host. Read original evidence when asked. A separate API is optional.",
+  "original": {
+    "seconds": 1289.9553333333333,
+    "pts": 30958928,
+    "width": 1280,
+    "height": 720,
+    "file": "evidence/01.png"
+  },
+  "turns": [
+    {
+      "task": "overview",
+      "request": "Give me a succinct overview of the entire video. Identify its major sections chronologically.",
+      "answer": "The video is a coffee-machine demonstration and tasting with two presenters. It begins with introductions and an overview of the espresso machine and accessories, then shows grinding, dosing, tamping, brewing, extracting espresso, and pouring milk. They explain and compare drinks, including coffee with a creamy top and a lighter iced or blended beverage. Later sections show discussion and tasting, a top-down arrangement of coffee equipment and ingredients, and a “FRAPPE” title card. The clip ends with continued preparation or mixing and the presenters discussing the results.",
+      "status": "ok",
+      "cited_times": [
+        63.98,
+        191.94,
+        319.94,
+        447.91,
+        575.87,
+        703.83,
+        831.83,
+        959.79,
+        1087.75,
+        1215.71,
+        1343.72,
+        1471.68,
+        1599.64,
+        1727.6,
+        1855.6,
+        1983.56,
+        2091.25,
+        2293.46,
+        2462.06,
+        2630.66,
+        2799.26,
+        2967.86,
+        3136.46,
+        3305.06,
+        3473.66,
+        3642.26,
+        3810.86,
+        3979.46,
+        4148.06,
+        4316.66
+      ],
+      "tokens": {
+        "prompt_tokens": 1975,
+        "completion_tokens": 299
+      },
+      "packet_images": [
+        "evidence/02.jpg",
+        "evidence/03.jpg"
+      ]
+    },
+    {
+      "task": "chapter",
+      "request": "Summarize the section shown around 716.633 to 880.463 seconds.",
+      "answer": "The presenters prepare and demonstrate an espresso drink. One presenter works with the espresso machine and metal milk pitcher while the other observes. Close-ups show the pitcher being handled and coffee being dispensed from the machine. They then pour steamed milk into a small cup containing espresso, creating a layered drink with a light foam design, before the presenter addresses the camera.",
+      "status": "ok",
+      "cited_times": [
+        716.633,
+        740.031,
+        763.429,
+        786.828,
+        810.228,
+        833.625,
+        857.064,
+        880.463
+      ],
+      "tokens": {
+        "prompt_tokens": 1730,
+        "completion_tokens": 129
+      },
+      "packet_images": [
+        "evidence/04.jpg"
+      ]
+    },
+    {
+      "task": "fact",
+      "request": "In which order are the following types of coffee made in this video?\n(a) Espresso, Manual.\n(b) Piccolo Latte.\n(c) Dirty Chai.\n(d) Vienna Coffee.\nA. (b)(d)(c)(a).\nB. (b)(d)(a)(c).\nC. (a)(b)(c)(d).\nD. (d)(c)(a)(b).\nGive answer as the option letter and explain briefly.",
+      "answer": "C. The drinks are made in this order: Espresso, Manual; Piccolo Latte; Dirty Chai; Vienna Coffee.",
+      "status": "ok",
+      "cited_times": [
+        63.98,
+        192.194,
+        319.94,
+        447.91,
+        575.87,
+        703.83,
+        831.83,
+        959.79,
+        1087.75,
+        1215.71,
+        1343.72,
+        1471.68,
+        1599.64,
+        1727.6,
+        1855.6,
+        1983.56
+      ],
+      "tokens": {
+        "prompt_tokens": 2265,
+        "completion_tokens": 110
+      },
+      "packet_images": [
+        "evidence/02.jpg",
+        "evidence/03.jpg"
+      ]
+    },
+    {
+      "task": "compare",
+      "request": "Compare the observations at 409.492 and 1638.05 seconds. What visibly changes?",
+      "answer": "At 409.492 seconds, the presenter is shown in a front-facing medium shot, gesturing while speaking beside the coffee equipment. At 1638.05 seconds, the view changes to an overhead shot of a work surface containing an espresso machine, cups, ingredients, and coffee-making tools. The visible change is therefore from presenter-focused instruction to a top-down equipment-and-ingredients view.",
+      "status": "ok",
+      "cited_times": [
+        409.492,
+        1638.05
+      ],
+      "tokens": {
+        "prompt_tokens": 1936,
+        "completion_tokens": 109
+      },
+      "packet_images": [
+        "evidence/05.jpg"
+      ]
+    },
+    {
+      "task": "detail",
+      "request": "Describe one concrete visible detail around 1289.95 seconds.",
+      "answer": "A close-up shows a small glass carafe containing dark coffee beside a stainless-steel milk pitcher, with a presenter’s hands visible above the counter.",
+      "status": "ok",
+      "cited_times": [
+        1289.955
+      ],
+      "tokens": {
+        "prompt_tokens": 2031,
+        "completion_tokens": 47
+      },
+      "packet_images": [
+        "evidence/06.jpg"
+      ]
+    }
+  ],
+  "overview_packet": {
+    "text": "The first image contains sixteen chronological wide-field observations. The second image contains additional sampled original frames at their displayed times. Each T label addresses one sampled original frame. Empty cells have no observation.",
+    "images": [
+      "evidence/02.jpg",
+      "evidence/03.jpg"
+    ]
+  },
+  "measured_total_input_tokens": 9937
+}

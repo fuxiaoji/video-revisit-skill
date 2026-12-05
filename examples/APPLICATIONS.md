@@ -2,6 +2,8 @@
 
 These examples use public-source videos evaluated in the MiniMax M3 six-turn reading study. Supply a local copy you have permission to use. The commands create evidence locally. The reported responses came from actual hosted calls.
 
+The matching [recorded runs](demo-records/) contain the actual answer, reported usage and PTS references. The release review bundle supplies the matching evidence snapshots for local review; the commands below regenerate local packs.
+
 ## Lecture notes with original board evidence
 
 The source is a [47-minute mathematics lecture](https://www.math.stonybrook.edu/Videos/HodgeTheory/20170816_4_Greer.mp4). Ask for the major sections, then ask which model the lecturer introduces around 03:25. MiniMax identified the **Weierstrass model**. The center observation decoded at 205.267 seconds.

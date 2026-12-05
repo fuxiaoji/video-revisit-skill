@@ -1,0 +1,135 @@
+{
+  "public_source": "https://www.youtube.com/watch?v=IsdbCjlZ5cQ",
+  "video_minutes": 113.289,
+  "tested_model": "MiniMax M3",
+  "profile": "atlas16",
+  "highlight_turn": "fact",
+  "study_scope": "Previously recorded six-turn application pilot.",
+  "install": "python -m pip install .",
+  "source_instructions": "Save an authorized copy of the full original under the filename used here.",
+  "commands": [
+    "jointhd --samples 96 overview long.mp4 --profile atlas16 --output pack.json",
+    "jointhd --samples 96 inspect long.mp4 --start 01:11:57 --end 01:12:01 --output evidence.json"
+  ],
+  "host_mode": "Open the images named in pack.json and read its text in a vision-capable host. Read original evidence when asked. A separate API is optional.",
+  "original": {
+    "seconds": 4282.311366666667,
+    "pts": 128469341,
+    "width": 854,
+    "height": 480,
+    "file": "evidence/01.png"
+  },
+  "turns": [
+    {
+      "task": "overview",
+      "request": "Give me a succinct overview of the entire video. Identify its major sections chronologically.",
+      "answer": "The video is a political montage centered largely on Donald Trump, intercut with archival footage, officials, commentators, legal imagery, and public events. It opens with black-and-white and campaign-style Trump scenes, moves through interviews, rallies, press briefings, and television appearances, then broadens to courtroom/legal and Justice Department-related material. The closing section shows more officials, broadcast commentary, document excerpts, and public gatherings before ending with Trump near the White House.",
+      "status": "ok",
+      "cited_times": [
+        0.0,
+        10.1,
+        12.58,
+        15.2,
+        22.25,
+        34.13,
+        41.18,
+        43.39,
+        51.55,
+        59.0,
+        69.37,
+        71.59,
+        80.14,
+        90.52,
+        97.56,
+        100.18,
+        107.23
+      ],
+      "tokens": {
+        "prompt_tokens": 1975,
+        "completion_tokens": 216
+      },
+      "packet_images": [
+        "evidence/02.jpg",
+        "evidence/03.jpg"
+      ]
+    },
+    {
+      "task": "chapter",
+      "request": "Summarize the section shown around 2379.08 to 2922.85 seconds.",
+      "answer": "The section shifts from a formal government hearing and exterior views of the White House and Capitol to political commentary: Carrie Johnson appears on CNN, followed by black-and-white footage of Donald Trump speaking. The exact narrative connection is uncertain from the sampled images alone.",
+      "status": "ok",
+      "cited_times": [
+        2689.787,
+        2767.498,
+        2845.176,
+        2922.853
+      ],
+      "tokens": {
+        "prompt_tokens": 1705,
+        "completion_tokens": 101
+      },
+      "packet_images": [
+        "evidence/04.jpg"
+      ]
+    },
+    {
+      "task": "fact",
+      "request": "What is the place that the footage shows a red car passes when the light is green, and a person wearing a white shirt with a red circle on her left sleeve, a black pant, standing in front of the light?\nA. The location seems to be a shopping mall entrance\nB. The video is likely taken in a public transportation station\nC. The setting appears to be an airport terminal\nD. The video is shot at a parking lot exit gate\nGive answer as the option letter and explain briefly.",
+      "answer": "D. The video is shot at a parking lot exit gate. The traffic light, passing red car, and attendant-like figure in uniform match a controlled vehicle exit.",
+      "status": "ok",
+      "cited_times": [
+        43.39,
+        100.18
+      ],
+      "tokens": {
+        "prompt_tokens": 2224,
+        "completion_tokens": 64
+      },
+      "packet_images": [
+        "evidence/02.jpg",
+        "evidence/03.jpg"
+      ]
+    },
+    {
+      "task": "compare",
+      "request": "Compare the observations at 1359.46 and 5437.87 seconds. What visibly changes?",
+      "answer": "At 1359.46 seconds, Robert Ray appears in a Fox News interview, identified on-screen as former Independent Counsel. At 5437.87 seconds, the image changes to Donald Trump seated in the Oval Office, speaking at a desk with U.S. and presidential flags behind him. The visible subject, setting, and source change; no direct continuity beyond the political context is shown.",
+      "status": "ok",
+      "cited_times": [
+        1359.46,
+        5437.87
+      ],
+      "tokens": {
+        "prompt_tokens": 1928,
+        "completion_tokens": 101
+      },
+      "packet_images": [
+        "evidence/05.jpg"
+      ]
+    },
+    {
+      "task": "detail",
+      "request": "Describe one concrete visible detail around 4282.31 seconds.",
+      "answer": "A Fox News anchor appears in a studio beside the lower-third headline “NEW DEVELOPMENTS IN DEMOCRATIC SCANDALS.”",
+      "status": "ok",
+      "cited_times": [
+        4282.31
+      ],
+      "tokens": {
+        "prompt_tokens": 2022,
+        "completion_tokens": 43
+      },
+      "packet_images": [
+        "evidence/06.jpg"
+      ]
+    }
+  ],
+  "overview_packet": {
+    "text": "The first image contains sixteen chronological wide-field observations. The second image contains additional sampled original frames at their displayed times. Each T label addresses one sampled original frame. Empty cells have no observation.",
+    "images": [
+      "evidence/02.jpg",
+      "evidence/03.jpg"
+    ]
+  },
+  "measured_total_input_tokens": 9854
+}

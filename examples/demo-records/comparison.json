@@ -1,0 +1,126 @@
+{
+  "public_source": "https://www.youtube.com/watch?v=GLW9omJfAdk",
+  "video_minutes": 51.172,
+  "tested_model": "MiniMax M3",
+  "profile": "balanced",
+  "highlight_turn": "compare",
+  "study_scope": "Previously recorded six-turn application pilot.",
+  "install": "python -m pip install .",
+  "source_instructions": "Save an authorized copy of the full original under the filename used here.",
+  "commands": [
+    "jointhd --samples 96 overview artwork.mp4 --profile balanced --output pack.json",
+    "jointhd --samples 96 inspect artwork.mp4 --start 47:56 --end 48:00 --output evidence.json"
+  ],
+  "host_mode": "Open the images named in pack.json and read its text in a vision-capable host. Read original evidence when asked. A separate API is optional.",
+  "original": {
+    "seconds": 2878.442233333333,
+    "pts": 86353267,
+    "width": 1280,
+    "height": 720,
+    "file": "evidence/01.png"
+  },
+  "turns": [
+    {
+      "task": "overview",
+      "request": "Give me a succinct overview of the entire video. Identify its major sections chronologically.",
+      "answer": "A montage of historical artworks and archival imagery moves from an opening content warning and royal portrait to monochrome drawings, documents, a library corridor, and expressive close-ups, then through Goya-like paintings, social/court scenes, and unsettling painted faces. The imagery shifts between paintings, prints, and textured/3D-rendered views, ending with a crowded historical scene.",
+      "status": "ok",
+      "cited_times": [
+        0.0,
+        191.89,
+        415.78,
+        607.67,
+        799.57,
+        1023.48,
+        1215.35,
+        1407.24,
+        1631.13,
+        1823.02,
+        2014.91,
+        2238.77,
+        2430.69,
+        2622.59,
+        2848.44,
+        3038.34
+      ],
+      "tokens": {
+        "prompt_tokens": 1773,
+        "completion_tokens": 159
+      },
+      "packet_images": [
+        "evidence/02.jpg"
+      ]
+    },
+    {
+      "task": "chapter",
+      "request": "Summarize the section shown around 2755.62 to 3001.26 seconds.",
+      "answer": "",
+      "status": "http_422",
+      "cited_times": null,
+      "tokens": {
+        "prompt_tokens": null,
+        "completion_tokens": null
+      },
+      "packet_images": [
+        "evidence/03.jpg"
+      ]
+    },
+    {
+      "task": "fact",
+      "request": "What kind of media are visible in the two cited observations?\nA. Artwork or paintings\nB. Vehicle dashboards\nC. Street maps\nD. Product spreadsheets\nGive answer as the option letter and explain briefly.",
+      "answer": "A. Artwork or paintings. The two observations show painted images: a monstrous figure holding a bloodied object and a historical scene with formally dressed people on a beach.",
+      "status": "ok",
+      "cited_times": [
+        2875.439,
+        2878.442
+      ],
+      "tokens": {
+        "prompt_tokens": 1735,
+        "completion_tokens": 56
+      },
+      "packet_images": [
+        "evidence/04.jpg"
+      ]
+    },
+    {
+      "task": "compare",
+      "request": "Compare the observations at 2206.8 and 2878.44 seconds. What visibly changes?",
+      "answer": "At 2206.8s, the image shows a group of dark, distorted human figures gathered closely together. By 2878.44s, it changes to a single monstrous, long-haired figure in close-up, with its mouth open and a bloody object held in its hands. The scene becomes more graphic and isolated.",
+      "status": "ok",
+      "cited_times": [
+        2206.8,
+        2878.44
+      ],
+      "tokens": {
+        "prompt_tokens": 1801,
+        "completion_tokens": 88
+      },
+      "packet_images": [
+        "evidence/05.jpg"
+      ]
+    },
+    {
+      "task": "detail",
+      "request": "Describe one concrete visible detail around 2878.44 seconds.",
+      "answer": "A long-haired, monstrous figure holds a bloodied severed hand or forearm-like object near its open mouth.",
+      "status": "ok",
+      "cited_times": [
+        2878.442
+      ],
+      "tokens": {
+        "prompt_tokens": 1896,
+        "completion_tokens": 38
+      },
+      "packet_images": [
+        "evidence/06.jpg"
+      ]
+    }
+  ],
+  "overview_packet": {
+    "text": "One row-major contact page of real observations. Time labels are seconds from the beginning.\nG01–G16 label cells 1–16 in row order. Codes mean visually similar samples only. '?' is unmatched. They do not establish continuous states or identify or count events. Sample tallies: 00:00-17:03 ?:24 +8; 17:03-34:06 ?:24 +9; 34:06-51:10 ?:23 +8. Selected runs, of 45 total, 0 unsampled gaps: 00:00 G01; 03:11 G02; 05:51 G16; 14:55 G05; 17:03 G06; 27:11 G09; 30:23 G10; 40:30 G13; 43:42 G14; 45:50 G09",
+    "images": [
+      "evidence/02.jpg"
+    ]
+  },
+  "measured_total_input_tokens": 7205
+}

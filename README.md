@@ -2,6 +2,20 @@
 
 Browse complete one- to two-hour videos, ask follow-up questions, and return original-resolution evidence at a specific time. Your existing image-capable agent can read the local evidence packs. The optional API mode supports DeepSeek, MiniMax, GLM, and compatible OpenAI-style vision endpoints.
 
+### See a real reading session
+
+| Task | What worked | Recorded run |
+| --- | --- | --- |
+| University lecture | Read the Weierstrass model from the original board at 205.267 seconds. | [Lecture](examples/demo-records/lecture.json) |
+| Technical tutorial | Recover the order of four coffee preparations from the atlas. | [Process](examples/demo-records/process.json) |
+| Software interface | Find the software demonstration and inspect an original frame at 293.840 seconds. | [Software](examples/demo-records/software.json) |
+| Repeat scene | Open two actual moments before deciding whether the artworks match. | [Comparison](examples/demo-records/comparison.json) |
+| Nearly two-hour video | Ask about the 113-minute source and keep the same local index for a later original read. | [Long session](examples/demo-records/long-session.json) |
+
+The runs record actual replies, input/output tokens, and source timestamps. Use the [five workflows](examples/APPLICATIONS.md) to regenerate the locally referenced evidence from an authorized original.
+
+In a 12-video, six-turn MiniMax M3 pilot, JointHD answered 10/12 factual follow-ups, compared with 6/12 for uniform 16 frames and 8/12 for the complete upstream workflow. The three methods shared direct source tools. JointHD used 51.0% fewer input tokens than upstream and 5.5% more than uniform. In the eight questions using the overview and earlier turns, the corresponding scores were 6, 2, and 4.
+
 ![JointHD evidence flow](docs/flow.svg)
 
 On 42 questions from 14 videos, JointHD and the matched upstream Skill each answered 26 correctly. JointHD used **69.8% fewer input tokens** and **65.2% less standardized API cost** in that cohort. The [evaluation](benchmarks/README.md) documents the measured settings and uniform baselines.

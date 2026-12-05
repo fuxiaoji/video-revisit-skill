@@ -21,7 +21,13 @@ jointhd inspect video.mp4 --start 06:00 --end 06:10
 
 冻结科研版本在 14 部视频的 42 道题上与匹配上游各答对 26 题。DeepSeek Flash 输入 token 减少 69.8%，该实验统一费率费用减少 65.2%。[实验范围](benchmarks/README.md) · [英文安装/API 说明](README.md)
 
-## V6 质量档位
+## 五个真实用户场景
+
+[课程板书](examples/demo-records/lecture.json) · [教程操作顺序](examples/demo-records/process.json) · [软件界面](examples/demo-records/software.json) · [两次场景比较](examples/demo-records/comparison.json) · [113 分钟视频连续阅读](examples/demo-records/long-session.json)。
+
+12 部视频的六轮 MiniMax M3 实验中，JointHD、均匀 16 帧和完整上游分别答对 10/12、6/12 和 8/12 道事实题。三臂共享原片工具。JointHD 累计输入较上游少 51.0%，较均匀页多 5.5%。记录含实际回答、输入用量和原片时间，可按 [五个工作流](examples/APPLICATIONS.md) 复现。
+
+## 选择阅读方式
 
 `fast` 生成单页图片及紧凑文本，`balanced` 再附上视觉字典时间轨迹，`quality` 按真实观测的未匹配覆盖收益追加一页。现有已匹配观测保持原编号。`--additions 8` 或 `--additions 16` 控制候选数量。
 

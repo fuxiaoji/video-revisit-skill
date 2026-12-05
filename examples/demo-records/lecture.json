@@ -1,0 +1,136 @@
+{
+  "public_source": "https://www.math.stonybrook.edu/Videos/HodgeTheory/20170816_4_Greer.mp4",
+  "video_minutes": 47.696,
+  "tested_model": "MiniMax M3",
+  "profile": "balanced",
+  "highlight_turn": "fact",
+  "study_scope": "Previously recorded six-turn application pilot.",
+  "install": "python -m pip install .",
+  "source_instructions": "Save an authorized copy of the full original under the filename used here.",
+  "commands": [
+    "jointhd --samples 96 overview boardwork.mp4 --profile balanced --output pack.json",
+    "jointhd --samples 96 inspect boardwork.mp4 --start 03:22 --end 03:28 --output evidence.json"
+  ],
+  "host_mode": "Open the images named in pack.json and read its text in a vision-capable host. Read original evidence when asked. A separate API is optional.",
+  "original": {
+    "seconds": 205.26672222222223,
+    "pts": 18474005,
+    "width": 656,
+    "height": 368,
+    "file": "evidence/01.png"
+  },
+  "turns": [
+    {
+      "task": "overview",
+      "request": "Give me a succinct overview of the entire video. Identify its major sections chronologically.",
+      "answer": "A lecture on modular curves and the modular lambda function spans the video. It opens with the title and an example, then develops the compactified modular curve X(2), its function field, lambda, and the Gauss-sum formula through equations and examples. Later sections cover differential forms, cusps/divisors and modular forms, ending with exercises and a summary in the lecture hall. The exact transition boundaries are uncertain because samples are intermittent.",
+      "status": "ok",
+      "cited_times": [
+        0.0,
+        178.87,
+        387.53,
+        566.4,
+        745.27,
+        953.93,
+        1132.8,
+        1311.6,
+        1520.27,
+        1699.13,
+        1878.0,
+        2086.67,
+        2285.53,
+        2444.4,
+        2653.07,
+        2831.93
+      ],
+      "tokens": {
+        "prompt_tokens": 1769,
+        "completion_tokens": 173
+      },
+      "packet_images": [
+        "evidence/02.jpg"
+      ]
+    },
+    {
+      "task": "chapter",
+      "request": "Summarize the section shown around 90.8 to 319.733 seconds.",
+      "answer": "The lecturer develops an example involving the modular lambda function on Γ₀(2), constructing a Gauss-sum formula through successive equations, substitutions, and a diagram-like branching notation. He then relates the result to the compactified modular curve X(2), writing a class-number formula and asking how many actual curves lie in a class. Some intermediate text is unclear.",
+      "status": "ok",
+      "cited_times": [
+        90.8,
+        123.533,
+        156.2,
+        188.933,
+        221.667,
+        254.333,
+        267.067,
+        319.733
+      ],
+      "tokens": {
+        "prompt_tokens": 1699,
+        "completion_tokens": 115
+      },
+      "packet_images": [
+        "evidence/03.jpg"
+      ]
+    },
+    {
+      "task": "fact",
+      "request": "What is the model introduced near 03:25?\nA. Financial pricing model\nB. Fluid model\nC. Weierstrass model\nD. Epidemic model\nGive answer as the option letter and explain briefly.",
+      "answer": "C. Weierstrass model",
+      "status": "ok",
+      "cited_times": [
+        202.267,
+        205.267,
+        208.267
+      ],
+      "tokens": {
+        "prompt_tokens": 1820,
+        "completion_tokens": 32
+      },
+      "packet_images": [
+        "evidence/04.jpg"
+      ]
+    },
+    {
+      "task": "compare",
+      "request": "Compare the observations at 572.333 and 2289.4 seconds. What visibly changes?",
+      "answer": "At 572.3 s, the lecturer faces a densely written chalkboard containing equations, including “Graphing Example,” and appears to be writing or pointing. By 2289.4 s, the board is mostly erased and contains a new, sparse heading with a short line of text; the lecturer stands to the side holding papers and gesturing. The exact wording is unclear.",
+      "status": "ok",
+      "cited_times": [
+        572.333,
+        2289.401
+      ],
+      "tokens": {
+        "prompt_tokens": 1859,
+        "completion_tokens": 97
+      },
+      "packet_images": [
+        "evidence/05.jpg"
+      ]
+    },
+    {
+      "task": "detail",
+      "request": "Describe one concrete visible detail around 205.29 seconds.",
+      "answer": "The lecturer stands in front of a chalkboard and points upward toward the upper board near the handwritten text “Graphing Example,” while holding papers in his other hand.",
+      "status": "ok",
+      "cited_times": [
+        205.267
+      ],
+      "tokens": {
+        "prompt_tokens": 1949,
+        "completion_tokens": 49
+      },
+      "packet_images": [
+        "evidence/06.jpg"
+      ]
+    }
+  ],
+  "overview_packet": {
+    "text": "One row-major contact page of real observations. Time labels are seconds from the beginning.\nG01–G16 label cells 1–16 in row order. Codes mean visually similar samples only. '?' is unmatched. They do not establish continuous states or identify or count events. Sample tallies: 00:00-15:53 G03:5 +27; 15:53-31:47 G10:6 +27; 31:47-47:41 G14:7 +24. Selected runs, of 54 total, 0 unsampled gaps: 00:00-01:29 G01 x4; 01:59-02:58 G02 x3; 11:55 G03; 24:20 G06; 35:46 G08; 36:16-36:45 G14 x2",
+    "images": [
+      "evidence/02.jpg"
+    ]
+  },
+  "measured_total_input_tokens": 9096
+}

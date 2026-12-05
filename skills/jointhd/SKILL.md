@@ -7,6 +7,8 @@ description: "Understand, summarize, and answer questions about long videos thro
 
 Install the CLI from this repository with `python -m pip install .`. Use Python 3.10 or later. Install `.[ocr]` for local OCR or `.[clip]` for a compatible CLIP vision ONNX model supplied by the user. If `jointhd` is unavailable, use the installed Python interpreter's scripts directory.
 
+Pick the view by task. Use a single overview for a general question, Balanced for lectures or screen material with captions, and Atlas16 for a long illustrated process. For small text, parameter values, or a specified time, inspect the original. For comparisons, fetch both actual times and report what changes.
+
 Use the host's own vision capabilities by default. The CLI emits JSON and standard JPEGs. Add `--answer` when the user has opted into a configured vision API. Sharing tool output with the host model uses the host's normal vision input.
 
 1. Start a new video with `jointhd overview VIDEO`. Read JSON `text` or `prompt` for the research profile. Open each entry in `images` with the host's image tool. Reuse the same cache and index options across turns.

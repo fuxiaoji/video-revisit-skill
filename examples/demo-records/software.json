@@ -1,0 +1,135 @@
+{
+  "public_source": "https://scdn.rohde-schwarz.com/ur/web/video/products/test-and-measurement/essentials-test-equipment/impedance-measurements-with-rands-lcx200-and-mfia-application-video-rohde-schwarz_200_97626_1080p_9.mp4",
+  "video_minutes": 10.99,
+  "tested_model": "MiniMax M3",
+  "profile": "balanced",
+  "highlight_turn": "fact",
+  "study_scope": "Previously recorded six-turn application pilot.",
+  "install": "python -m pip install .",
+  "source_instructions": "Save an authorized copy of the full original under the filename used here.",
+  "commands": [
+    "jointhd --samples 96 overview instrument.mp4 --profile balanced --output pack.json",
+    "jointhd --samples 96 inspect instrument.mp4 --start 04:51 --end 04:57 --output evidence.json"
+  ],
+  "host_mode": "Open the images named in pack.json and read its text in a vision-capable host. Read original evidence when asked. A separate API is optional.",
+  "original": {
+    "seconds": 293.84,
+    "pts": 3761152,
+    "width": 1920,
+    "height": 1080,
+    "file": "evidence/01.png"
+  },
+  "turns": [
+    {
+      "task": "overview",
+      "request": "Give me a succinct overview of the entire video. Identify its major sections chronologically.",
+      "answer": "The video is a technical product demonstration featuring a presenter, an MFIA instrument, and computer software. It opens with the presenter introducing the setup (0:00–1:31), then shows close-ups of the MFIA device and its display while settings or measurements are discussed (1:31–2:01). From 2:01–5:02, the presenter demonstrates the instrument on a bench. The remainder primarily shows the software interface, navigating panels and viewing plotted/data screens (5:02–10:52), before returning to the presenter for closing remarks (10:52–end). The sampled evidence does not establish exact spoken content.",
+      "status": "ok",
+      "cited_times": [
+        0,
+        41.2,
+        89.28,
+        130.52,
+        171.72,
+        219.8,
+        261,
+        302.24,
+        350.32,
+        391.52,
+        432.72,
+        480.8,
+        522.04,
+        563.24,
+        611.32,
+        652.52
+      ],
+      "tokens": {
+        "prompt_tokens": 1767,
+        "completion_tokens": 204
+      },
+      "packet_images": [
+        "evidence/02.jpg"
+      ]
+    },
+    {
+      "task": "chapter",
+      "request": "Summarize the section shown around 267.44 to 320.2 seconds.",
+      "answer": "The section opens with close-ups of MFIA hardware and a handheld/bench setup, then shows the presenter beside the instruments. From about 297.6 seconds onward, the view switches to software screens displaying control panels, parameter fields, and a large graph/data area, with minor cursor movement and changing selections visible.",
+      "status": "ok",
+      "cited_times": [
+        267.44,
+        275.0,
+        282.52,
+        290.08,
+        297.6,
+        305.12,
+        312.68,
+        320.2
+      ],
+      "tokens": {
+        "prompt_tokens": 1736,
+        "completion_tokens": 107
+      },
+      "packet_images": [
+        "evidence/03.jpg"
+      ]
+    },
+    {
+      "task": "fact",
+      "request": "What starts near 04:54?\nA. A title sequence\nB. A software interface demonstration\nC. A field interview\nD. A safety drill\nGive answer as the option letter and explain briefly.",
+      "answer": "B. A software interface demonstration. Near 04:54 (294 seconds), the video shifts from the presenter and instruments to computer software screens with control panels, parameter fields, and a graph/data area.",
+      "status": "ok",
+      "cited_times": [
+        293.84,
+        296.84
+      ],
+      "tokens": {
+        "prompt_tokens": 1846,
+        "completion_tokens": 61
+      },
+      "packet_images": [
+        "evidence/04.jpg"
+      ]
+    },
+    {
+      "task": "compare",
+      "request": "Compare the observations at 131.88 and 527.52 seconds. What visibly changes?",
+      "answer": "At 131.88s, the image shows MFIA hardware and its front-panel display; by 527.52s, it has changed to a computer software interface with control panels and plotted data graphs.",
+      "status": "ok",
+      "cited_times": [
+        131.88,
+        527.52
+      ],
+      "tokens": {
+        "prompt_tokens": 1917,
+        "completion_tokens": 62
+      },
+      "packet_images": [
+        "evidence/05.jpg"
+      ]
+    },
+    {
+      "task": "detail",
+      "request": "Describe one concrete visible detail around 293.83 seconds.",
+      "answer": "A computer software interface is visible, with rows of parameter controls and a large mostly blank graph/data area below.",
+      "status": "ok",
+      "cited_times": [
+        293.83
+      ],
+      "tokens": {
+        "prompt_tokens": 1987,
+        "completion_tokens": 38
+      },
+      "packet_images": [
+        "evidence/06.jpg"
+      ]
+    }
+  ],
+  "overview_packet": {
+    "text": "One row-major contact page of real observations. Time labels are seconds from the beginning.\nG01–G16 label cells 1–16 in row order. Codes mean visually similar samples only. '?' is unmatched. They do not establish continuous states or identify or count events. Sample tallies: 00:00-03:39 G02:12 +20; 03:39-07:19 G08:8 +24; 07:19-10:59 G15:11 +21. Selected runs, of 42 total, 0 unsampled gaps: 00:00 G01; 00:13-00:20 G07 x2; 02:51-03:05 G05 x3; 05:43-05:50 G09 x2; 05:57 G08; 08:42 G13",
+    "images": [
+      "evidence/02.jpg"
+    ]
+  },
+  "measured_total_input_tokens": 9253
+}
