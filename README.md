@@ -2,6 +2,22 @@
 
 Browse complete one- to two-hour videos, ask follow-up questions, and return original-resolution evidence at a specific time. Your existing image-capable agent can read the local evidence packs. The optional API mode supports DeepSeek, MiniMax, GLM, and compatible OpenAI-style vision endpoints.
 
+### Read, search, and return evidence
+
+```sh
+python -m pip install .
+jointhd --notes lecture.srt lecture-notes lecture.mp4 --output notes.json
+jointhd --notes lecture.srt find-evidence lecture.mp4 "Which matrix is used in the worked example?"
+jointhd --notes lecture.srt study lecture.mp4 --state study.json
+jointhd --notes lecture.srt study lecture.mp4 --state study.json --task chapter --start 18:00 --end 19:30
+jointhd --notes lecture.srt study lecture.mp4 --state study.json --task find --question "Where does the example change?"
+jointhd --notes lecture.srt study lecture.mp4 --state study.json --task compare --start 18:20 --end 45:10
+jointhd --notes lecture.srt study lecture.mp4 --state study.json --task detail --start 45:09 --end 45:12
+jointhd --notes lecture.srt study lecture.mp4 --state study.json --task evidence --start 45:09 --end 45:12
+```
+
+**Lecture Notes** adds timestamped excerpts from across the video to an Atlas overview. **Find Evidence** opens original observations around indexed caption or OCR leads. **Study Session** reuses the index and saves task and source references. An image-capable host retains its answers in the conversation. A configured API can save answers with `--answer`. Original evidence export runs locally.
+
 ### See a real reading session
 
 | Task | What worked | Recorded run |
@@ -12,7 +28,7 @@ Browse complete one- to two-hour videos, ask follow-up questions, and return ori
 | Repeat scene | Open two actual moments before deciding whether the artworks match. | [Comparison](examples/demo-records/comparison.json) |
 | Nearly two-hour video | Ask about the 113-minute source and keep the same local index for a later original read. | [Long session](examples/demo-records/long-session.json) |
 
-The runs record actual replies, input/output tokens, and source timestamps. Use the [five workflows](examples/APPLICATIONS.md) to regenerate the locally referenced evidence from an authorized original.
+The runs record actual replies, input/output tokens, and source timestamps. Follow the [150-minute CS50 lecture](examples/APPLICATIONS.md#complete-programming-lecture) for a full Study Session using the instructor's public source and captions. The [five earlier workflows](examples/APPLICATIONS.md) retain their original evidence references.
 
 In a 12-video, six-turn MiniMax M3 pilot, JointHD answered 10/12 factual follow-ups, compared with 6/12 for uniform 16 frames and 8/12 for the complete upstream workflow. The three methods shared direct source tools. JointHD used 51.0% fewer input tokens than upstream and 5.5% more than uniform. In the eight questions using the overview and earlier turns, the corresponding scores were 6, 2, and 4.
 

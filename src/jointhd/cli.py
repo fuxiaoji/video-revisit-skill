@@ -19,6 +19,7 @@ from .packing import split_rows
 from .provider import answer
 from .reader import build_pack
 from .reference import build_reference
+from .workflows import find_evidence, lecture_notes, original_points
 
 
 def clock_seconds(value):
@@ -47,18 +48,24 @@ def parser():
     p.add_argument('--notes',type=Path,help='Optional timestamped SRT or JSON OCR/ASR sidecar')
     p.add_argument('--ocr',action='store_true',help='Read sparse real frames with RapidOCR')
     commands = p.add_subparsers(dest='command',required=True)
-    for name in ('index','overview','ask','summarize','inspect'):
+    for name in ('index','overview','ask','summarize','inspect','lecture-notes','find-evidence','study'):
         sub = commands.add_parser(name)
         sub.add_argument('video')
         if name=='index':
             continue
-        if name=='ask':
+        if name in ('ask','find-evidence'):
             sub.add_argument('question')
+        if name=='study':
+            sub.add_argument('--state',type=Path,required=True,help='Save and reuse a local session JSON')
+            sub.add_argument('--task',choices=('overview','chapter','find','compare','detail','evidence'),default='overview')
+            sub.add_argument('--question',default='')
+            sub.add_argument('--start',type=clock_seconds)
+            sub.add_argument('--end',type=clock_seconds)
         if name=='inspect':
             sub.add_argument('--start',type=clock_seconds,required=True,help='Seconds or a clock time')
             sub.add_argument('--end',type=clock_seconds,required=True,help='Seconds or a clock time')
             sub.add_argument('--question',default='Describe the visible evidence in this specific time window.')
-        sub.add_argument('--profile',choices=['fast','balanced','atlas','quality','research-repro',*MODES],default='balanced')
+        sub.add_argument('--profile',choices=['fast','balanced','atlas','quality','research-repro',*MODES],default='atlas16' if name in ('lecture-notes','find-evidence','study') else 'balanced')
         sub.add_argument('--reference-state',type=Path,help='Frozen paper index and first page prepared from this video')
         sub.add_argument('--reference-checkout',type=Path,default=os.environ.get('JOINTHD_V5'),help='Prepare paper state using a V5 checkout')
         sub.add_argument('--choices-json',default='[]',help='Optional answer choices for the paper profile')
@@ -118,6 +125,40 @@ def compare_occurrences(path, root, info, code, found):
     return result
 
 
+def study_pack(args, path, root, info):
+    state = read_json(args.state) if args.state.is_file() else {
+        'video_sha256': info['sha256'], 'turns': []
+    }
+    if state.get('video_sha256') != info['sha256']:
+        raise ValueError('Open a new study state for another video')
+    notes = [args.context] if args.context else []
+    for turn in state['turns'][-5:]:
+        if turn.get('answer'):
+            notes.append(f"Earlier task ({turn['task']}): {turn['answer'][:850]}")
+    context = '\n'.join(notes)
+    if args.task == 'overview':
+        pack = lecture_notes(path, root, info, args.profile, context)
+    elif args.task == 'find':
+        pack = find_evidence(path, root, info, args.question, args.profile, context)
+    elif args.task == 'compare':
+        if args.start is None or args.end is None or args.start >= args.end:
+            raise ValueError('Compare requires two increasing original times')
+        pack = original_points(path, root, info, [args.start, args.end])
+        pack.update(text='Compare the two real original observations. Report visible changes.',
+                    question=args.question or 'What changed between these two observations?',
+                    context=context, profile='original', api_calls=0)
+    else:
+        if args.start is None or args.end is None:
+            raise ValueError('Use --start and --end for a chapter or source window')
+        prompts = {'chapter':'Summarize this chapter and cite at least two visible facts.',
+                   'detail':'Describe the visible details in this window.',
+                   'evidence':'Return the timestamped original observations.'}
+        pack, _ = build_pack(path, root, info, 'inspect', args.question or prompts[args.task],
+                             'fast', context, (args.start, args.end))
+    pack.update(command='study', study_task=args.task, study_state=str(args.state))
+    return pack, state
+
+
 def execute(args):
     began = time.perf_counter()
     cache = args.cache.expanduser().resolve()
@@ -127,6 +168,9 @@ def execute(args):
         if args.reference_state:
             raise ValueError('The atlas research tiers use the shared source index directly')
         args.profile=args.reference_tier
+    workflow = args.command in ('lecture-notes', 'find-evidence', 'study')
+    if workflow and (args.profile == 'research-repro' or args.reference_state):
+        raise ValueError('Use a portable evidence profile for this workflow')
     if args.command!='inspect' and (getattr(args,'profile',None)=='research-repro' or getattr(args,'reference_state',None)):
         if not args.reference_state:
             if not args.reference_checkout:
@@ -185,6 +229,26 @@ def execute(args):
                 window=(max(0,center-args.radius),min(data['duration_s'],center+args.radius))
                 pack, pack_s=build_pack(path,root,data,'inspect',f'Observed occurrence of {args.code.upper()}',window=window)
                 result={**result,**pack,'command':'expand','pack_seconds':pack_s,'expanded':observed}
+    elif workflow:
+        started = time.perf_counter()
+        if args.command == 'lecture-notes':
+            pack = lecture_notes(path, root, data, args.profile, args.context)
+        elif args.command == 'find-evidence':
+            pack = find_evidence(path, root, data, args.question, args.profile, args.context)
+        else:
+            pack, state = study_pack(args, path, root, data)
+        if args.packing == 'split':
+            pack = split_rows(pack, cache)
+        result = {**common, **pack, 'pack_seconds':time.perf_counter() - started}
+        if args.answer and not (args.command == 'study' and args.task == 'evidence'):
+            result['receipt'] = answer(pack, cache, args.max_tokens or 560)
+            result['api_calls'] = result['receipt']['api_calls']
+        if args.command == 'study':
+            receipt = result.get('receipt', {})
+            state['turns'].append({'task':args.task, 'question':pack['question'],
+                                   'answer':receipt.get('answer'), 'usage':receipt.get('usage'),
+                                   'status':receipt.get('status', 'local'), 'evidence':pack.get('evidence', [])})
+            write_json(args.state, state)
     else:
         region = (args.start,args.end) if args.command=='inspect' else None
         pack, pack_s = build_pack(path,root,data,args.command,getattr(args,'question',''),args.profile,args.context,region,args.additions)

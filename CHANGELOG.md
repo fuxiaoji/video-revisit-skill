@@ -1,5 +1,11 @@
 # Release notes
 
+## 0.4.0rc4
+
+- Add Lecture Notes, Find Evidence, and a reusable Study Session to the local CLI and host Skill.
+- Return decoded source PTS for caption-led, explicit-time, and cross-time reads.
+- Add a complete 150-minute programming lecture as a reproducible reading example.
+
 ## 0.3.0rc1
 
 - Address any observed dictionary occurrence and read nearby original frames. List the chapter directory or search timestamped notes.

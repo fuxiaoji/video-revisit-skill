@@ -48,3 +48,19 @@ jointhd overview long.mp4 --profile atlas16
 jointhd inspect long.mp4 --start 01:11:57 --end 01:12:01
 ```
 
+# Complete programming lecture
+
+The [Harvard CS50 C lecture](https://cs50.harvard.edu/x/2026/weeks/1/) has a 150.3-minute full original. The lecture page links to the MP4 and English captions. The local study run generated two overview images, three caption-led original candidates, and two timestamped comparison observations from the same index.
+
+```sh
+python -m pip install .
+jointhd --notes lecture1.srt study lecture1-360p.mp4 --state cs50-study.json --output overview.json
+jointhd --notes lecture1.srt study lecture1-360p.mp4 --state cs50-study.json --task chapter --start 2251 --end 2258 --output chapter.json
+jointhd --notes lecture1.srt study lecture1-360p.mp4 --state cs50-study.json --task find --question "Which C function does the displayed CS50 manual address document?" --output find.json
+jointhd --notes lecture1.srt study lecture1-360p.mp4 --state cs50-study.json --task compare --start 2254 --end 8454 --output compare.json
+jointhd --notes lecture1.srt study lecture1-360p.mp4 --state cs50-study.json --task detail --start 6761 --end 6765 --output detail.json
+jointhd --notes lecture1.srt study lecture1-360p.mp4 --state cs50-study.json --task evidence --start 6761 --end 6765 --output native.json
+```
+
+The lab's matched MiniMax reading of the same source answered the manual question with `printf`. It misread the argument to `meow` as 4. The original frame at 6763.000 seconds shows `meow(3)`. The same-index local run took 1.57 seconds for the first pack and 0.18 seconds for native evidence. The installed command can be used inside a visual host by opening the output images in order. Append `--answer` on model-assisted turns to record usage from an independently configured provider. The six-turn hosted comparison and the local commands use different follow-up packet layouts.
+
