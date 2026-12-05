@@ -23,3 +23,14 @@ python benchmarks/plot_model_comparison.py benchmarks/data/common-bridge.csv doc
 ```
 
 See the [six-turn application protocol](../benchmarks/final-application.md) for repeated reading and the [public benchmark guide](../benchmarks/README.md#official-public-benchmarks) for the portable Atlas16 comparison.
+
+## Atlas16 on the frozen HERBench panel
+
+This visual-only study registered 128 official questions from 16 clips. Both GLM readers received the same question roster and per-method evidence. U16 and Atlas16 had byte-identical first pages. Atlas16 sent additional real time observations in a 640×400 JPEG. All figures below use the four-arm intersection for the respective reader.
+
+| Reader | U16 | Atlas16 | U32 | Full upstream | Atlas16 / upstream input | Atlas16 tariff reduction vs. upstream |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| GLM-5.3-Flash | 47/126 | 55/126 | 55/126 | 49/126 | 1,899 / 6,445 | 67.4% |
+| GLM-5.4 | 56/127 | 55/127 | 53/127 | 64/127 | 1,899 / 6,449 | 67.5% |
+
+On Flash, Atlas16 tied U32 and used 33.6% fewer reported input tokens. On GLM-5.4, the full upstream pack yielded the most correct answers. Costs are tariff estimates derived from metered usage. The run received 1,021 of 1,024 planned replies. The three requests without usage remain in the planned denominator.
