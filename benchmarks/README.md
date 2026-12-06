@@ -44,6 +44,8 @@ Use a JSON roster with one row per official question. Required fields are `datas
 
 For exact annotation reconstruction, place the benchmark supplement's `metadata/annotation-lock.json` in the run's `metadata` directory. The lock lists official download URLs, expected local filenames, commit IDs and SHA-256 values. The supplement also provides the Video-MME ZIP member index, the frozen question IDs and a receipt projection for scoring without the media. LongVideoBench and MLVU gated assets require permission from their dataset owners.
 
+Recalculate both scoring versions from a complete roster and existing raw receipts with `python benchmarks/public_score.py roster.json runs/public replay.json --models glm-5.3-flash glm-5.4`. This command only reads local files. The same script is installed under `share/jointhd/benchmarks`. The revised parser accepts a final valid letter, or a final letter followed by its matching option text. The original strict result remains available for comparison.
+
 ```sh
 python benchmarks/run_panel.py public roster.json runs/public \
   --cache local-cache --cohort long-first300 \

@@ -61,3 +61,13 @@ def test_scoring_keeps_missing_and_nonmatching_questions_in_plan():
     assert result['arms']['atlas16']['missing_media']==1
     pair = result['paired']['uniform16/atlas16']
     assert pair['n']==1 and pair['left_only_correct']==1 and pair['right']['mean_tariff_cny']==.2
+
+
+def test_explicit_label_with_option_text():
+    options = ['one', 'two', 'three', 'four', 'A white hat.']
+    assert parse_answer('E. A white hat.',options)=='E'
+    assert parse_answer('My reasoning.\nFinal Answer: E. A white hat',options)=='E'
+    assert parse_answer('D. A white hat.',options)==''
+    assert parse_answer('E. A white hat.',options[:4])==''
+    assert parse_answer('E. I think it was a white hat.',options)==''
+    assert parse_answer('A. one\nE. A white hat.',options)==''

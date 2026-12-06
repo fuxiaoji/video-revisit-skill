@@ -3,9 +3,9 @@ import argparse
 import csv
 import json
 from pathlib import Path
-import re
 import sys
 
+from jointhd.choices import parse_choice as parse_answer
 from jointhd.cli import execute, parser as cli_parser
 
 
@@ -18,14 +18,6 @@ def choose(question):
         raise ValueError('The optional QA benchmark expects multiple choice options')
     choices='\n'.join(f'{chr(65+i)}. {option}' for i,option in enumerate(options))
     return f'{question["question"]}\n{choices}\nEnd the answer with a line containing only the option letter.'
-
-
-def parse_answer(text, options):
-    lines=[x.strip() for x in text.splitlines() if x.strip()]
-    matched=re.fullmatch(r'(?:\*\*)?([A-Z])(?:\*\*)?\.?',lines[-1]) if lines else None
-    if matched and ord(matched[1])-65<len(options):
-        return matched[1]
-    return ''
 
 
 def main():

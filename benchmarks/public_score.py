@@ -1,14 +1,32 @@
 """Score public benchmark receipts against the complete declared roster."""
+import argparse
 from collections import Counter, defaultdict
 from itertools import combinations
 from math import fsum
+from pathlib import Path
 from statistics import mean, median
 
-from jointhd.media import read_json
+from jointhd.choices import parse_choice
+from jointhd.media import read_json, write_json
 
 
 def identity(row):
     return row['dataset'],row['official_split'],str(row['question_id'])
+
+
+def rescore(manifest, receipts):
+    """Reparse archived replies while preserving the scores originally recorded."""
+    planned = {identity(q):q for q in manifest}
+    for row in receipts:
+        q = planned.get(identity(row))
+        if q is None or q['protocol'] != row['protocol']:
+            continue
+        gold = q.get('gold_candidates') or [q['gold']]
+        strict_answer = row.get('strict_answer',row['answer'])
+        strict_correct = row.get('strict_correct',row['correct'])
+        answer = parse_choice((row.get('receipt') or {}).get('answer'),q['options'])
+        yield {**row,'answer':answer,'correct':bool(row['received'] and answer and answer in gold),
+               'strict_answer':strict_answer,'strict_correct':strict_correct}
 
 
 def summarize(rows, planned=None, verified_media=None):
@@ -129,3 +147,23 @@ def score_public(manifest, run, models, arms, *, receipts=None):
             'unconfirmed_reserve_cny':fsum(r['reserve_cny'] for r in charges if r['charged_cny'] is None),
             'api_metered_receipts':sum(row['received'] for row in receipts),
             'scopes':{'/'.join(key):report(roster,receipts,models,arms) for key,roster in sorted(all_data.items())}}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('roster',type=Path)
+    parser.add_argument('run',type=Path)
+    parser.add_argument('output',type=Path)
+    parser.add_argument('--models',nargs='+',required=True)
+    parser.add_argument('--arms',nargs='+',default=['uniform16','atlas16','uniform32','upstream'])
+    args = parser.parse_args()
+    manifest = read_json(args.roster)
+    rows = list(rescore(manifest,[read_json(p) for p in sorted((args.run/'receipts').glob('*/*/*.json'))]))
+    strict = [{**r,'answer':r['strict_answer'],'correct':r['strict_correct']} for r in rows]
+    results = {key:score_public(manifest,args.run,args.models,args.arms,receipts=records)
+               for key,records in (('strict',strict),('revised',rows))}
+    write_json(args.output,results)
+
+
+if __name__ == '__main__':
+    main()

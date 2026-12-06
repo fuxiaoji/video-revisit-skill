@@ -31,6 +31,21 @@ This visual-only study registered 128 official questions from 16 clips. Both GLM
 | Reader | U16 | Atlas16 | U32 | Full upstream | Atlas16 / upstream input | Atlas16 tariff reduction vs. upstream |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | GLM-5.3-Flash | 47/126 | 55/126 | 55/126 | 49/126 | 1,899 / 6,445 | 67.4% |
-| GLM-5.4 | 56/127 | 55/127 | 53/127 | 64/127 | 1,899 / 6,449 | 67.5% |
+| GLM-5.4 | 59/127 | 57/127 | 54/127 | 64/127 | 1,899 / 6,449 | 67.5% |
 
 On Flash, Atlas16 tied U32 and used 33.6% fewer reported input tokens. On GLM-5.4, the full upstream pack yielded the most correct answers. Costs are tariff estimates derived from metered usage. The run received 1,021 of 1,024 planned replies. The three requests without usage remain in the planned denominator.
+
+The strict GLM-5.4 counts were 56, 55, 53 and 64 in the same arm order. The revised scorer recovered 11 explicit letter-plus-option responses, six correct. Flash scores were unchanged.
+
+## Video-MME Long progress
+
+The first frozen batch registers 300 of the 900 official Long questions. All 300 have verified local originals. Scores below use the revised parser and describe the received intersections.
+
+| Reader and arms | Paired | U16 | Atlas16 | U32 | Full upstream |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| GLM-5.3-Flash, core | 221 | 134 | 148 | 141 | — |
+| GLM-5.4, core | 223 | 149 | 139 | 131 | — |
+| GLM-5.3-Flash, all four | 56 | 36 | 35 | 37 | 35 |
+| GLM-5.4, all four | 57 | 41 | 36 | 36 | 40 |
+
+The strict GLM-5.4 four-arm scores were 39, 34, 36 and 37. The Flash four-arm scores were unchanged. The received Flash counts are 225, 221, 225 and 56 per arm. See the [public benchmark guide](../benchmarks/README.md#official-public-benchmarks) for offline replay.

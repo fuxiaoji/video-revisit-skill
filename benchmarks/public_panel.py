@@ -17,6 +17,7 @@ from time import perf_counter, sleep
 from PIL import Image
 
 from jointhd import provider
+from jointhd.choices import parse_choice as parse_answer
 from jointhd.index import build
 from jointhd.media import contact_page, read_at, read_json, seconds, write_json
 from jointhd.progressive import uniform_indices
@@ -121,7 +122,7 @@ def prompt_for(q, legend):
     return f'{SYSTEM}\n\n{legend}\n\n{q["question"]}\n{letters}'
 
 
-def parse_answer(text, count):
+def parse_strict_answer(text, count):
     lines = [line.strip() for line in text.splitlines() if line.strip()] if isinstance(text,str) else []
     matched = re.fullmatch(r'(?i)(?:Final\s+Answer\s*:\s*|Answer\s*:\s*)?(?:\*\*)?([A-H])(?:\*\*)?\.?',lines[-1]) if lines else None
     return matched[1].upper() if matched and ord(matched[1].upper())-65 < count else ''
@@ -252,10 +253,13 @@ def run_one(q, arm, model, material, timing, root, cache, ledger, dry):
             write_json(root/'retry-log'/model_dir/arm/f'{key}-{perf_counter():.3f}.json',
                        {'question_id':question_id,'model':model,'arm':arm,'receipt':reply})
             sleep(pause)
-    answer = parse_answer(reply.get('answer'),len(q['options']))
+    answer = parse_answer(reply.get('answer'),q['options'])
+    strict_answer = parse_strict_answer(reply.get('answer'),len(q['options']))
     received = reply['status']=='ok' and usage['tariff_cny'] is not None
+    gold = q.get('gold_candidates') or [q['gold']]
     row = {**base,**usage,'received':received,'answer':answer,
-           'correct':answer in (q.get('gold_candidates') or [q['gold']]) if received and answer else False,
+           'correct':bool(received and answer and answer in gold),
+           'strict_answer':strict_answer,'strict_correct':bool(received and strict_answer and strict_answer in gold),
            'scorable':bool(q['gold'] or q.get('gold_candidates')),
            'latency':reply.get('api_seconds'),'status':reply['status'],'receipt':reply}
     write_json(dest,row)

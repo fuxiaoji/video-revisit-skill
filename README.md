@@ -12,6 +12,8 @@ jointhd inspect lecture.mp4 --start 01:52:41 --end 01:52:45
 
 On the 20-video instructional panel, the MiniMax M3 run used **50.0% less cumulative input** than the upstream multiframe baseline and **6.8% more** than uniform 16 frames. Both baselines had the same source tools. [Application measurements and replay](benchmarks/final-application.md).
 
+On 126 matched HERBench questions with GLM-5.3-Flash, Atlas16 and U32 both answered 55 correctly. Atlas16 used **33.6% fewer input tokens** than U32. On the partially completed Video-MME Long run, Flash scored 148/221 with Atlas16, 134/221 with U16, and 141/221 with U32 on the same three-arm intersection. [Public benchmark results by model](docs/model-benchmarks.md#atlas16-on-the-frozen-herbench-panel).
+
 ### Read, search, and return evidence
 
 ```sh
@@ -120,7 +122,7 @@ Across the same 40 questions from 32 videos, Balanced used 20.6–77.7% fewer in
 
 On a previously held-out 42-question video panel, supplying the time trace with fixed images and short text raised DeepSeek Flash accuracy from 19/42 to 26/42. The archived bridge study separately reports GLM-5.4 Atlas16 at 84/126, U16 at 84/126 and upstream at 79/126. Those are matched subsets. The [public benchmark guide](benchmarks/README.md#official-public-benchmarks) explains visual-only Video-MME evaluation, fixed rosters and how to reproduce the accuracy, coverage and tariff tables.
 
-On the four-way intersection of the prespecified Video-MME Long visual-only batch, Atlas16 scored 35/56 on GLM-5.3-Flash and 34/57 on GLM-5.4. The full upstream pack scored 35/56 and 37/57, respectively. Atlas16 reduced tariff-equivalent cost by 77.4% and 78.3% on those same questions. The register contains all 300 planned questions, including missing responses.
+On the four-way intersection of the prespecified Video-MME Long visual-only batch, Atlas16 scored 35/56 on GLM-5.3-Flash and 36/57 on GLM-5.4. The full upstream pack scored 35/56 and 40/57, respectively. Atlas16 reduced tariff-equivalent cost by 77.4% and 78.3% on those same questions. The register contains all 300 planned questions, including missing responses. [Strict and revised scores](docs/model-benchmarks.md#video-mme-long-progress).
 
 ## Research and citation
 

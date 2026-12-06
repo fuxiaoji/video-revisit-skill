@@ -1,5 +1,11 @@
 # Release notes
 
+## 1.0.0rc3
+
+- Use the same multiple-choice parser in the installed and source benchmark commands.
+- Replay official receipts offline and write both strict and revised scores.
+- Update the English and Chinese release guides with the HERBench and partial Video-MME Long results.
+
 ## 1.0.0rc2
 
 - Install the four-arm public benchmark runner and receipt scorer alongside the Skill.
