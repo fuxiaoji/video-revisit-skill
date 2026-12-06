@@ -1,0 +1,350 @@
+{
+  "codex_four_arm_12": {
+    "gpt-6-luna": {
+      "D": {
+        "planned": 12,
+        "received": 12,
+        "correct": 9,
+        "host_input_mean": 20579.583333333332,
+        "host_latency_mean": 8.785284408333004
+      },
+      "U20": {
+        "planned": 12,
+        "received": 12,
+        "correct": 6,
+        "host_input_mean": 20719.583333333332,
+        "host_latency_mean": 13.268058149999282
+      },
+      "M": {
+        "planned": 12,
+        "received": 12,
+        "correct": 7,
+        "host_input_mean": 20393.416666666668,
+        "host_latency_mean": 31.370113099999497
+      },
+      "S": {
+        "planned": 12,
+        "received": 12,
+        "correct": 8,
+        "host_input_mean": 26662.666666666668,
+        "host_latency_mean": 33.45262283333371
+      }
+    },
+    "gpt-6.1-terra": {
+      "D": {
+        "planned": 12,
+        "received": 12,
+        "correct": 8,
+        "host_input_mean": 21616.583333333332,
+        "host_latency_mean": 9.588960549999987
+      },
+      "U20": {
+        "planned": 12,
+        "received": 12,
+        "correct": 8,
+        "host_input_mean": 21756.583333333332,
+        "host_latency_mean": 11.240698699999484
+      },
+      "M": {
+        "planned": 12,
+        "received": 12,
+        "correct": 8,
+        "host_input_mean": 21118.5,
+        "host_latency_mean": 28.402153391666616
+      },
+      "S": {
+        "planned": 12,
+        "received": 12,
+        "correct": 8,
+        "host_input_mean": 27707.75,
+        "host_latency_mean": 36.93966313333325
+      }
+    },
+    "gpt-6.2-sol": {
+      "D": {
+        "planned": 12,
+        "received": 12,
+        "correct": 9,
+        "host_input_mean": 23100.583333333332,
+        "host_latency_mean": 8.90188235000005
+      },
+      "U20": {
+        "planned": 12,
+        "received": 12,
+        "correct": 8,
+        "host_input_mean": 23240.583333333332,
+        "host_latency_mean": 12.461082758334063
+      },
+      "M": {
+        "planned": 12,
+        "received": 12,
+        "correct": 7,
+        "host_input_mean": 22914.416666666668,
+        "host_latency_mean": 33.38743043333276
+      },
+      "S": {
+        "planned": 12,
+        "received": 12,
+        "correct": 7,
+        "host_input_mean": 29183.666666666668,
+        "host_latency_mean": 25.97480479999922
+      }
+    }
+  },
+  "host_episodes": {
+    "gpt-6-luna": {
+      "joint": {
+        "replies": 6,
+        "planned": 6,
+        "reused": 0,
+        "hits": 14,
+        "possible": 20,
+        "tool_calls": 0,
+        "input": 124068,
+        "output": 938
+      },
+      "uniform": {
+        "replies": 6,
+        "planned": 6,
+        "reused": 0,
+        "hits": 14,
+        "possible": 20,
+        "tool_calls": 0,
+        "input": 123047,
+        "output": 810
+      }
+    },
+    "gpt-6.1-terra": {
+      "joint": {
+        "replies": 6,
+        "planned": 6,
+        "reused": 0,
+        "hits": 15,
+        "possible": 20,
+        "tool_calls": 0,
+        "input": 128182,
+        "output": 710
+      },
+      "uniform": {
+        "replies": 6,
+        "planned": 6,
+        "reused": 0,
+        "hits": 15,
+        "possible": 20,
+        "tool_calls": 0,
+        "input": 127553,
+        "output": 747
+      }
+    },
+    "gpt-6.2-sol": {
+      "joint": {
+        "replies": 6,
+        "planned": 6,
+        "reused": 0,
+        "hits": 20,
+        "possible": 20,
+        "tool_calls": 0,
+        "input": 139077,
+        "output": 1141
+      },
+      "uniform": {
+        "replies": 6,
+        "planned": 6,
+        "reused": 0,
+        "hits": 18,
+        "possible": 20,
+        "tool_calls": 0,
+        "input": 136578,
+        "output": 1049
+      }
+    }
+  },
+  "sol_matched_six_turn": {
+    "aggregate": {
+      "planned": [
+        "cs50-2025-06",
+        "linear-extra-14",
+        "new-algorithms-13",
+        "new-calculus-13"
+      ],
+      "paired": [
+        "cs50-2025-06",
+        "linear-extra-14",
+        "new-algorithms-13",
+        "new-calculus-13"
+      ],
+      "arms": {
+        "joint": {
+          "quality": {
+            "overview": [
+              14,
+              24
+            ],
+            "chapter": [
+              8,
+              8
+            ],
+            "fact": [
+              3,
+              4
+            ],
+            "compare": [
+              7,
+              8
+            ],
+            "detail": [
+              4,
+              4
+            ],
+            "original": [
+              4,
+              4
+            ]
+          },
+          "input": 484851,
+          "output": 2737,
+          "reasoning": 50,
+          "calls": 21,
+          "planned_input": 484851,
+          "planned_cost": 0.0,
+          "completed": 24,
+          "median_call_s": 30.979139299999815,
+          "fact_tool_reads": 1,
+          "fact_supported": 1,
+          "median_native_s": 0.04813515000000734,
+          "pts_returned": 4
+        },
+        "uniform": {
+          "quality": {
+            "overview": [
+              20,
+              24
+            ],
+            "chapter": [
+              8,
+              8
+            ],
+            "fact": [
+              3,
+              4
+            ],
+            "compare": [
+              8,
+              8
+            ],
+            "detail": [
+              4,
+              4
+            ],
+            "original": [
+              4,
+              4
+            ]
+          },
+          "input": 486264,
+          "output": 2567,
+          "reasoning": 77,
+          "calls": 21,
+          "planned_input": 486264,
+          "planned_cost": 0.0,
+          "completed": 24,
+          "median_call_s": 37.15318269999989,
+          "fact_tool_reads": 1,
+          "fact_supported": 2,
+          "median_native_s": 0.04813515000000734,
+          "pts_returned": 4
+        },
+        "upstream": {
+          "quality": {
+            "overview": [
+              17,
+              24
+            ],
+            "chapter": [
+              8,
+              8
+            ],
+            "fact": [
+              3,
+              4
+            ],
+            "compare": [
+              7,
+              8
+            ],
+            "detail": [
+              4,
+              4
+            ],
+            "original": [
+              4,
+              4
+            ]
+          },
+          "input": 538578,
+          "output": 3314,
+          "reasoning": 75,
+          "calls": 21,
+          "planned_input": 538578,
+          "planned_cost": 0.0,
+          "completed": 24,
+          "median_call_s": 35.669862749999766,
+          "fact_tool_reads": 1,
+          "fact_supported": 2,
+          "median_native_s": 0.04813515000000734,
+          "pts_returned": 4
+        }
+      },
+      "comparison_by_video": {
+        "uniform": {
+          "wins": 0,
+          "losses": 1,
+          "ties": 3,
+          "sign_p": 1.0
+        },
+        "upstream": {
+          "wins": 0,
+          "losses": 0,
+          "ties": 4,
+          "sign_p": 1.0
+        }
+      }
+    },
+    "unit": "Codex host input; includes context"
+  },
+  "methods": {
+    "M": "Fast",
+    "D": "Balanced",
+    "U20": "Uniform 20",
+    "S": "upstream",
+    "bridge_A": "Uniform 16",
+    "bridge_E": "Balanced",
+    "bridge_C": "upstream"
+  },
+  "sol_interim_52": {
+    "paired": 52,
+    "paired_input": {
+      "A": 22753.25,
+      "C": 29191.115384615383,
+      "E": 23091.48076923077
+    },
+    "paired_correct": {
+      "A": 38,
+      "C": 38,
+      "E": 37
+    }
+  },
+  "sol_three_arm_95": {
+    "paired": 95,
+    "paired_correct": {
+      "A": 70,
+      "E": 68,
+      "C": 69
+    },
+    "paired_input": {
+      "A": 22763.726315789474,
+      "E": 23060.65263157895,
+      "C": 29173.894736842107
+    }
+  }
+}

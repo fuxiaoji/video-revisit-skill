@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "jointhd-video"
 version = "1.0.0"
-description = "Time-addressable evidence packs for long-video agents"
+description = "Video Revisit lets visual AI agents browse, search, and reopen long-video evidence"
 readme = "README.md"
 license = {file = "LICENSE"}
 requires-python = ">=3.10"
@@ -24,7 +24,7 @@ jointhd = "jointhd.cli:main"
 where = ["src"]
 
 [tool.setuptools.data-files]
-"share/jointhd/skills/jointhd" = ["skills/jointhd/SKILL.md"]
+"share/jointhd/skills/video-revisit" = ["skills/video-revisit/SKILL.md"]
 "share/jointhd/benchmarks" = [
     "benchmarks/run_panel.py", "benchmarks/score.py",
     "benchmarks/public_manifest.py", "benchmarks/public_panel.py", "benchmarks/public_score.py",

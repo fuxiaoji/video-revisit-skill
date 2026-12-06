@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="292" viewBox="0 0 820 292" role="img" aria-labelledby="title">
+  <title id="title">Archived Video Revisit evidence replay from two recorded host sessions</title>
+  <rect width="820" height="292" fill="#eff4f8"/>
+  <g font-family="system-ui,sans-serif" fill="#18304a">
+    <text x="27" y="39" font-size="20" font-weight="700">Recorded evidence replay</text>
+    <path d="M28 54H792M28 157H792" stroke="#bdcbd7"/>
+    <text x="29" y="81" font-size="15" font-weight="700">CS50 C · 1:52:43</text>
+    <text x="29" y="108" font-size="14">What argument was passed to meow?</text>
+    <text x="29" y="135" font-size="13">Original readback shows meow(3). Local export made zero model calls.</text>
+    <text x="29" y="186" font-size="15" font-weight="700">CS50 Algorithms · 52:19 and 59:48</text>
+    <text x="29" y="213" font-size="14">How does the storage of the names and numbers change?</text>
+    <text x="29" y="239" font-size="13">GPT-6.2 Sol found parallel arrays in the first view and person structs in the second.</text>
+    <text x="29" y="269" font-size="12" fill="#11665d">22,965 logged host input tokens for the comparison turn</text>
+  </g>
+</svg>

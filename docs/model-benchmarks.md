@@ -12,7 +12,7 @@ These measurements use the same 40 questions from 32 videos. A question enters t
 
 Each savings percentage is computed before rounding within that reader. Codex host input includes conversation and tool context. Tokenizer and image accounting vary by endpoint. The complete-case bridge measures performance on the shared archive questions. Wider model-specific cohorts and the official visual-only public benchmark have separate denominators and protocols.
 
-Balanced uses a visual dictionary, sampled time trace and compact text. Uniform 16 uses sixteen uniformly spaced observations. The full upstream pipeline uses its multiframe preparation. The native Qwen research experiments with B392 and RATC measure a different representation and have their own tables and byte accounting.
+Balanced uses a visual dictionary, sampled time trace and compact text. Uniform 16 uses sixteen uniformly spaced observations. The full upstream pipeline uses its multiframe preparation.
 
 ## Reproduce the comparison
 
@@ -95,3 +95,34 @@ These 514 Video-MME Long questions have both arms for all three readers. Corresp
 | MiniMax M3 | 234/514 | 263/514 | 1,982 / 2,949 | 32.8% |
 
 [Frozen arm-level CSV](../benchmarks/data/frozen-public-results.csv) includes mean input, JPEG bytes, matched counts and tariff equivalents where applicable. See [the scoring workflow](../benchmarks/README.md) to replay a public receipt ledger.
+
+## GPT host measurements
+
+The model names below are the logged Codex host labels. Host input includes text, context and tool interactions. These counts use a different unit of accounting from API-metered image requests. Each panel retains its own protocol and denominator.
+
+| Codex reader | Fast | Balanced | Uniform 20 | Upstream |
+| --- | ---: | ---: | ---: | ---: |
+| GPT-6 Luna | 7/12 | 9/12 | 6/12 | 8/12 |
+| GPT-6.1 Terra | 8/12 | 8/12 | 8/12 | 8/12 |
+| GPT-6.2 Sol | 7/12 | 9/12 | 8/12 | 7/12 |
+
+In Sol's 95-question three-arm panel, U16/Balanced/upstream answered **70/68/69 of 95**, at **22,764/23,061/29,174** mean host input tokens. On the five-reader 40-question intersection above, Sol Balanced returned 28 correct, upstream 27, with 20.6% lower mean host input. In a separate six-turn study across four sources, Sol used **484,851** cumulative host input tokens for the compact workflow and **538,578** for upstream. These cohorts partly overlap.
+
+| Two-source application demonstration | Video Revisit | U16 | Host input across Video Revisit / U16 |
+| --- | ---: | ---: | ---: |
+| GPT-6 Luna | 14/20 | 14/20 | 124,068 / 123,047 |
+| GPT-6.1 Terra | 15/20 | 15/20 | 128,182 / 127,553 |
+| GPT-6.2 Sol | 20/20 | 18/20 | 139,077 / 136,578 |
+
+Each application score counts matched reference facts. [Machine-readable host measurements](../benchmarks/data/gpt-host-results.json) retain the individual panels. [Open the recorded Sol comparison](../examples/launch-demos.md#c-compare-video-moments-in-a-gpt-host).
+
+## Choose a profile
+
+| Reader | Start here | When to open the source |
+| --- | --- | --- |
+| GPT host | `fast` for a general glance, `balanced` for a time or text-assisted trace, or `atlas16` for additional observations | Pass the emitted images into the host and open exact timestamps with `expand` or `inspect`. |
+| GLM | `atlas16` for a general long-video read | Use the unchanged overview and inspect small details locally. |
+| DeepSeek Flash | `atlas16` if input is constrained, `balanced` for a dialogue with measured notes | Request exact original frames when the question depends on rescaled details. |
+| MiniMax M3 | `study` for repeated reading with `atlas16` as its first packet | Use short source windows for dense action, captions or code. |
+
+Provider answering is optional. With an authorized endpoint, set `JOINTHD_PROVIDER` to `glm`, `deepseek`, `minimax`, or `openai-compatible`, then configure `JOINTHD_API_KEY` and `JOINTHD_MODEL`. For OpenAI-compatible endpoints also set `JOINTHD_API_BASE`. Use `--answer` only on turns you want independently billed by that provider. Without it the CLI returns evidence for your existing host.

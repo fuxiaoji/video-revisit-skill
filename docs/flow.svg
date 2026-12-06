@@ -1,19 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="860" height="245" viewBox="0 0 860 245" role="img" aria-label="Local video builds one visual dictionary with a time trace and optional original detail">
-<defs><marker id="arrow" markerWidth="8" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0L8 3.5L0 7Z" fill="#526373"/></marker></defs>
-<rect width="860" height="245" rx="14" fill="#f6f8fa"/>
-<g font-family="system-ui,sans-serif" fill="#142c41">
-<text x="32" y="37" font-size="18" font-weight="700">Full video stays local</text>
-<rect x="34" y="64" width="141" height="79" rx="6" fill="#d7e5ef" stroke="#688aa6"/>
-<path d="M91 83L91 125L128 104Z" fill="#245b80"/>
-<text x="37" y="176" font-size="14">Seekable originals</text>
-<path d="M193 106H265" stroke="#526373" stroke-width="2" marker-end="url(#arrow)"/>
-<text x="289" y="37" font-size="18" font-weight="700">One visual page</text>
-<g fill="#d7e5ef" stroke="#fff"><path d="M280 63H420V159H280Z"/><path d="M315 63V159M350 63V159M385 63V159M280 87H420M280 111H420M280 135H420" stroke-width="3"/><path d="M350 135H420V159H350Z" fill="#fedb9a"/></g>
-<text x="284" y="177" font-size="14">Anchors and RGB crops</text>
-<text x="463" y="37" font-size="18" font-weight="700">Time trace and text</text>
-<g font-size="13" font-family="monospace"><text x="461" y="77">00:00–03:12  G01</text><text x="461" y="101">06:09        G04</text><text x="461" y="125">18:22–19:03  G01</text><text x="461" y="149">19:35        ?</text></g>
-<path d="M623 105H689" stroke="#526373" stroke-width="2" marker-end="url(#arrow)"/>
-<rect x="707" y="76" width="121" height="59" rx="7" fill="#173d5e"/><text x="721" y="111" font-size="16" fill="white">Vision agent</text>
-<path d="M769 151V209H111V183" fill="none" stroke="#a35e18" stroke-width="1.7" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
-<text x="324" y="229" font-size="13" fill="#854d1b">Optional request for a specific original time window</text>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="264" viewBox="0 0 880 264" role="img" aria-labelledby="caption">
+  <title id="caption">A 150-minute lecture becomes two browse pages and a link back to the source frame</title>
+  <rect width="880" height="264" fill="#f3f7fa"/>
+  <g fill="#18304a" font-family="system-ui,sans-serif">
+    <text x="27" y="33" font-size="21" font-weight="700">Browse the lecture. Reopen the moment.</text>
+    <text x="29" y="66" font-size="14">Full local source</text>
+    <text x="40" y="128" font-size="12">0:00</text>
+    <text x="735" y="128" font-size="12">2:30:17</text>
+    <text x="565" y="89" font-size="14" font-weight="700" fill="#9a451b">T13 · 1:55:51.208</text>
+    <text x="28" y="190" font-size="16" font-weight="700">16-frame overview</text>
+    <text x="28" y="215" font-size="13">1280 × 800 JPEG</text>
+    <text x="299" y="190" font-size="16" font-weight="700" fill="#11665d">16 extra observations</text>
+    <text x="299" y="215" font-size="13">640 × 400 JPEG with source addresses</text>
+    <text x="606" y="190" font-size="16" font-weight="700">Original frame on request</text>
+    <text x="606" y="215" font-size="13">T13 resolves to decoded PTS 85,416,448</text>
+    <text x="28" y="249" font-size="11" fill="#3d5367">Measured source address from the CS50 Week 1 replay.</text>
+  </g>
+  <path d="M44 106H782" stroke="#8497a7" stroke-width="2"/>
+  <path d="M66 101v10m48-10v10m46-10v10m48-10v10m46-10v10m48-10v10m46-10v10m48-10v10m46-10v10m48-10v10m46-10v10m48-10v10m46-10v10m48-10v10m46-10v10m48-10v10" stroke="#294e74" stroke-width="3"/>
+  <circle cx="613" cy="106" r="6" fill="#bd612a"/>
+  <path d="M613 115v31h113v21" fill="none" stroke="#a64d1d" stroke-width="2" stroke-dasharray="4 4"/>
+  <path d="M28 164h237m34 0h271m36 0h241" stroke="#c5d4df"/>
+  <path d="M270 199h16m288 0h16" stroke="#547179" stroke-width="2"/>
+</svg>
