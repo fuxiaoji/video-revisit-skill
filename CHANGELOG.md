@@ -5,6 +5,8 @@
 - Ship Atlas16, original-frame expansion, Lecture Notes, Find Evidence, and Study Session through the standalone CLI and agent skill.
 - Include five reproducible demonstrations, on-disk evidence reuse, and the public benchmark runner and offline scoring workflow.
 - Validate the Windows wheel from a clean Python 3.10 environment with the declared dependencies.
+- Include the frozen public results and a matched comparison of input and accuracy across three readers.
+- Retry brief Windows file-sharing conflicts during atomic evidence and receipt writes.
 
 ## 1.0.0rc4
 

@@ -1,6 +1,6 @@
 # JointHD
 
-Browse, search, and revisit complete videos tested up to **150 minutes**. Keep the source local, give your existing vision agent a compact evidence pack, and open an original-resolution frame when you need to check a detail. The CLI supports host-only use and optional DeepSeek, MiniMax, GLM, and OpenAI-compatible endpoints.
+Browse, search, and revisit complete videos. JointHD sends a 16-frame overview and a compact page of additional timestamped observations to your existing vision agent. Open any cited frame at its original resolution. The workflow was tested on a **150.3-minute CS50 lecture** and works with DeepSeek, MiniMax, GLM, and OpenAI-compatible endpoints. The host-only workflow needs no additional API key.
 
 [简体中文](README_zh.md) · [Five real demonstrations](examples/APPLICATIONS.md) · [Public results and replay](docs/model-benchmarks.md)
 
@@ -15,8 +15,12 @@ jointhd expand lecture.mp4 T01 --pack atlas.json --occurrence 1
 On the 20-video instructional panel, the MiniMax M3 run used **50.0% less cumulative input** than the upstream multiframe baseline and **6.8% more** than uniform 16 frames. Both baselines had the same source tools. [Application measurements and replay](benchmarks/final-application.md).
 
 <!-- public-results-snapshot -->
-**Video-MME Long** · GLM-5.3-Flash answered **195/297** with Atlas16 (177/297 with U16 and 180/297 with U32), at **32.4% less tariff-equivalent cost** than U32. Atlas16 and U32 tied on HERBench Flash at 55/126, with 33.6% fewer input tokens from Atlas16. [Matched results and replay](docs/model-benchmarks.md#video-mme-long-progress).
+**Video-MME Long** · GLM-5.3-Flash answered **343/525** with Atlas16 (324/525 with U16 and 332/525 with U32), at **32.5% less tariff-equivalent cost** than U32. Atlas16 and U32 tied on HERBench Flash at 55/126, with 33.6% fewer input tokens from Atlas16. [Matched results and replay](docs/model-benchmarks.md#video-mme-long-progress).
 <!-- /public-results-snapshot -->
+
+<!-- grand-benchmark -->
+The [frozen benchmark](docs/model-benchmarks.md#grand-benchmark-receipt-snapshot) includes the completed Video-MME, HERBench and matched three-provider results.
+<!-- /grand-benchmark -->
 
 ### Read, search, and return evidence
 

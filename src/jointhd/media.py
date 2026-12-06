@@ -5,6 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from time import sleep
 from uuid import uuid4
 
 import av
@@ -19,7 +20,16 @@ def publish_file(path):
         temp=Path(stream.name)
     try:
         yield temp
-        temp.replace(path)
+        for delay in (0.025, 0.05, 0.1, 0.2, 0.4):
+            try:
+                temp.replace(path)
+                break
+            except PermissionError as error:
+                if getattr(error, 'winerror', None) not in (5, 32, 33):
+                    raise
+                sleep(delay)
+        else:
+            temp.replace(path)
     finally:
         temp.unlink(missing_ok=True)
 

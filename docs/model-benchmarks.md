@@ -44,9 +44,54 @@ The initial batch registers 300 of 900 official Long questions. These observed i
 | Reader and arms | Paired | U16 | Atlas16 | U32 | Full upstream |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | GLM-5.3-Flash, first 300 core | 290 | 173 | 191 | 177 | — |
-| GLM-5.3-Flash, all received Long core | 297 | 177 | 195 | 180 | — |
+| GLM-5.3-Flash, all received Long core | 525 | 324 | 343 | 332 | — |
 | GLM-5.3-Flash, first 300 four-arm | 56 | 36 | 35 | 37 | 35 |
-| GLM-5.4, first 300 core | 223 | 149 | 139 | 131 | — |
+| GLM-5.4, first 300 core | 237 | 155 | 145 | 139 | — |
 | GLM-5.4, first 300 four-arm | 57 | 41 | 36 | 36 | 40 |
 
 Flash first-300 received counts for U16, Atlas16 and U32 are 297, 294, 297. See the [public benchmark guide](../benchmarks/README.md#official-public-benchmarks) for offline replay.
+
+## Grand Benchmark receipt snapshot
+
+The table gives visual-only receipt intersections. Each row lists its registered question count and available full source media. Atlas16 and U32 receive the same official question and share the same local index. CNY savings use the published tariff for the relevant provider and measured usage. Subscription usage is reported in tokens.
+
+| Panel | Media ready / registered | Matched | Correct in U16 / Atlas16 / U32 / Extra4 | Atlas16 vs U32 | Tariff saving |
+| --- | ---: | ---: | --- | ---: | ---: |
+| Flash Long | 897/900 | 525 | 324/525 / 343/525 / 332/525 / — | +2.10 pp | 32.5% |
+| Flash HERBench | 1002/1002 | 361 | — / 184/361 / 196/361 / — | -3.32 pp | 31.5% |
+| Flash Medium | 900/900 | 81 | 44/81 / 40/81 / 52/81 / — | -14.81 pp | 31.6% |
+| Flash Short | 201/900 | 56 | 44/56 / 44/56 / 43/56 / — | +1.79 pp | 33.8% |
+| Flash LVBench | 214/1549 | 78 | — / 32/78 / 33/78 / — | -1.28 pp | 33.4% |
+| GLM-5.4 first 300 | 300/300 | 237 | 155/237 / 145/237 / 139/237 / — | +2.53 pp | 33.5% |
+| Flash MLVU | 0/2175 | 0 | — / — / — / — | — | — |
+| Flash equal-area Extra4 | 150/150 | 150 | 78/150 / 81/150 / — / 78/150 | — | — |
+| Flash Long · phase 1 | 585/585 | 490 | 298/490 / 318/490 / 306/490 / — | +2.45 pp | 32.5% |
+| Flash HERBench · phase 1 | 1002/1002 | 361 | — / 184/361 / 196/361 / — | -3.32 pp | 31.5% |
+| Flash Medium · phase 1 | 84/84 | 81 | 44/81 / 40/81 / 52/81 / — | -14.81 pp | 31.6% |
+| Flash Short · phase 1 | 117/117 | 56 | 44/56 / 44/56 / 43/56 / — | +1.79 pp | 33.8% |
+| Flash LVBench · phase 1 | 78/78 | 78 | — / 32/78 / 33/78 / — | -1.28 pp | 33.4% |
+| DeepSeek Flash Long | 897/900 | 897 | — / 466/897 / 503/897 / — | -4.12 pp | 29.6% |
+| DeepSeek Flash HERBench | 1002/1002 | 136 | — / 62/136 / 67/136 / — | -3.68 pp | 29.1% |
+| DeepSeek Flash Long first 300 U16 | 300/300 | 0 | — / — / — / — | — | — |
+| MiniMax M3 Long | 897/900 | 767 | — / 341/767 / 387/767 / — | -6.00 pp | — |
+| MiniMax M3 HERBench | 1002/1002 | 141 | — / 37/141 / 32/141 / — | +3.55 pp | — |
+| MiniMax M3 Long first 300 U16 | 300/300 | 0 | — / — / — / — | — | — |
+| DeepSeek bridge | 64/64 | 63 | — / 30/63 / 29/63 / — | +1.59 pp | 33.0% |
+| MiniMax bridge | 96/96 | 94 | — / 38/94 / 40/94 / — | -2.13 pp | — |
+
+| Panel | Shared across three readers | GLM Atlas16 / U32 | DeepSeek | MiniMax | Identical prompt and JPEGs |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Video-MME Long | 514/900 | 333／325 | 279／300 | 234／263 | 1028/1028 |
+| HERBench | 44/1002 | 18／12 | 17／19 | 16／9 | 88/88 |
+
+## Same questions across three readers
+
+These 514 Video-MME Long questions have both arms for all three readers. Corresponding prompts and JPEGs match across providers.
+
+| Model | Atlas16 correct | U32 correct | Atlas16 / U32 input tokens | Input saved |
+| --- | ---: | ---: | ---: | ---: |
+| GLM-5.3-Flash | 333/514 | 325/514 | 1,825 / 2,787 | 34.5% |
+| DeepSeek Flash | 279/514 | 300/514 | 975 / 1,390 | 29.8% |
+| MiniMax M3 | 234/514 | 263/514 | 1,982 / 2,949 | 32.8% |
+
+[Frozen arm-level CSV](../benchmarks/data/frozen-public-results.csv) includes mean input, JPEG bytes, matched counts and tariff equivalents where applicable. See [the scoring workflow](../benchmarks/README.md) to replay a public receipt ledger.
