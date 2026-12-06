@@ -6,13 +6,9 @@ Give your visual AI agent a way to study a long video, find an earlier moment, a
 
 ![Video Revisit pairs a compact overview with a timestamped path back to the source](docs/flow.svg)
 
-## Why Video Revisit?
-
-A few snapshots make a fast overview, but the frame you need might be between them. Sending more full-size images costs more each time your agent answers. Video Revisit pairs a readable 16-frame overview with smaller observations at other times. The agent can follow a cell number back to the original pixels when it needs to check a line of code or compare two moments.
-
 ## Quick start
 
-Use Python 3.10 or later. Install the wheel saved from the release page, or install a checked-out source tree with `python -m pip install .`.
+Use Python 3.10 or later. Download the [v1.0.0 wheel](https://github.com/fuxiaoji/video-revisit-skill/releases/tag/v1.0.0), or install a checked-out source tree with `python -m pip install .`.
 
 ```sh
 python -m pip install ./jointhd_video-1.0.0-py3-none-any.whl
@@ -23,6 +19,10 @@ jointhd expand lecture.mp4 T01 --pack atlas.json --occurrence 1 --output origina
 Choose a `T` code present in `atlas.json`. Ask a vision-capable host to open the JPEGs in `images` and use the packet text. `expand` returns source images and actual timestamps. Host mode makes no separate CLI model request. Your host still processes the images under its own limits.
 
 To install the Skill for Codex, copy the `skills/video-revisit` folder to your Codex skills directory, normally `~/.codex/skills/`, and load `$video-revisit` in a chat. The wheel also installs this folder under `<environment>/share/jointhd/skills/video-revisit`. Other hosts can follow the same [SKILL.md](skills/video-revisit/SKILL.md) or call the CLI directly.
+
+## Why Video Revisit?
+
+A few snapshots make a fast overview, but the frame you need might be between them. Sending more full-size images costs more each time your agent answers. Video Revisit pairs a readable 16-frame overview with smaller observations at other times. The agent can follow a cell number back to the original pixels when it needs to check a line of code or compare two moments.
 
 ## What you can do
 
@@ -49,6 +49,15 @@ Six-turn reading used **48.7–50.0% fewer cumulative input tokens** than upstre
 ![Measured Atlas16 and U32 input across three readers on the same 514 questions](docs/matched-reader-input.svg)
 
 Across those 514 questions, Atlas16 used **29.8–34.5% fewer input tokens** than U32. On a separate HERBench evidence audit it achieved **92.6% as many annotated-window hits** with **25.9% fewer JPEG bytes**. The two methods shared 918 hits, or **84.1% of the windows U32 hit**. [Evidence counts and definition](docs/model-benchmarks.md#what-the-atlas-observes)
+
+### Pick a starting point
+
+| Your task | Start with |
+| --- | --- |
+| Browse the whole video with GLM, DeepSeek, MiniMax or a vision host | Atlas16 overview. Open both JPEGs from the saved evidence packet. |
+| Search a lecture or tutorial | Find Evidence with the source captions. Open a result at its exact time. |
+| Compare the same scene at two times | Study Session comparison. Reuse the index and show the original observations side by side. |
+| Verify code, small text or a quick movement | Expand a cell or inspect a short original window. |
 
 ## Supported readers
 

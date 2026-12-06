@@ -6,13 +6,9 @@
 
 ![全景图、时间图谱与原片回看](docs/flow.svg)
 
-## 为什么值得用
-
-少量全景图适合初读，但短事件可能落在两帧之间。Video Revisit 保留可读的 16 帧全景，用第二张紧凑图谱补充其他时刻。遇到小字、界面细节或跨时比较时，Agent 可以沿图格编号回到原片。
-
 ## 快速开始
 
-使用 Python 3.10 或更新版本。安装 Release 附带的 wheel，或在已检出的源码目录执行 `python -m pip install .`。
+使用 Python 3.10 或更新版本。下载并安装 [v1.0.0 发布页](https://github.com/fuxiaoji/video-revisit-skill/releases/tag/v1.0.0)里的 wheel，或在已检出的源码目录执行 `python -m pip install .`。
 
 ```sh
 python -m pip install ./jointhd_video-1.0.0-py3-none-any.whl
@@ -24,7 +20,11 @@ jointhd expand lecture.mp4 T01 --pack atlas.json --occurrence 1 --output origina
 
 在 Codex 中，将 `skills/video-revisit` 复制到技能目录，通常为 `~/.codex/skills/`，在对话调用 `$video-revisit`。wheel 也会在 `<环境>/share/jointhd/skills/video-revisit` 安装相同的 Skill。其他宿主可直接使用 CLI 和 [SKILL.md](skills/video-revisit/SKILL.md)。
 
-## 可以做什么
+## 为什么值得用
+
+少量全景图适合初读，但短事件可能落在两帧之间。Video Revisit 保留可读的 16 帧全景，用第二张紧凑图谱补充其他时刻。遇到小字、界面细节或跨时比较时，Agent 可以沿图格编号回到原片。
+
+## 根据任务选择入口
 
 - 用 `summarize` 阅读全片，用 `lecture-notes` 生成带时间的课程笔记。
 - 用 `find-evidence` 查找提及的内容，也可通过 `--notes` 提供已有字幕。

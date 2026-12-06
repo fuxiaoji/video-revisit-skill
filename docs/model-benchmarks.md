@@ -127,6 +127,18 @@ In Sol's 95-question three-arm panel, U16/Balanced/upstream answered **70/68/69 
 
 The three readers returned 36 recorded replies in this two-source demonstration. Each score counts matched reference facts. [Machine-readable host measurements](../benchmarks/data/gpt-host-results.json) retain the individual panels. [Open the recorded Sol comparison](../examples/launch-demos.md#c-compare-video-moments-in-a-gpt-host).
 
+## Equal-area layout comparison
+
+This interleaved replay used the same 150 registered questions, exact source times, cell labels and prompts. Each EqualRes-32 page uses 1012 × 632 pixels. Atlas16 keeps its larger overview and smaller time atlas.
+
+| Reader | Paired | Atlas16 / EqualRes-32 correct | Mean input tokens | Paired accuracy difference (95% source interval) |
+| --- | ---: | ---: | ---: | --- |
+| GLM-5.3-Flash | 150/150 | 78 / 69 | 1,835 / 1,858 | +6.00 pp [-3.29, 15.62] |
+| GLM-5.4 | 150/150 | 79 / 78 | 1,835 / 1,858 | +0.67 pp [-9.33, 9.46] |
+| DeepSeek Flash | 150/150 | 72 / 71 | 987 / 981 | +0.67 pp [-5.97, 7.34] |
+
+Actual token counts depend on how each reader meters the page dimensions. This is a layout experiment using the same source evidence. Choose the released Atlas16 profile for the supported two-page overview.
+
 ## Choose a profile
 
 | Reader | Start here | When to open the source |
