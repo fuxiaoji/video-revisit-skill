@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 221" role="img" aria-labelledby="title desc">
+<title id="title">Atlas16 input tokens on the same 514 questions</title>
+<desc id="desc">Two bars per reader compare Atlas16 with U32. Correct answers appear alongside input savings.</desc>
+<rect width="760" height="221" rx="14" fill="#f6f9fc"/>
+<g fill="#163048" font-family="system-ui, sans-serif" font-size="13">
+<text x="18" y="29" font-weight="700" font-size="18">Same 514 questions, same images across readers</text>
+<text x="18" y="52" fill="#425e74">Mean input tokens per question</text>
+<rect x="522" y="41" width="13" height="10" rx="2" fill="#08796d"/><text x="541" y="51">Atlas16</text>
+<rect x="615" y="41" width="13" height="10" rx="2" fill="#94a6b6"/><text x="634" y="51">U32</text>
+<text x="18" y="94" font-weight="600">GLM-5.3-Flash</text>
+<rect x="170" y="82" width="209.38" height="10" rx="2" fill="#08796d"/>
+<text x="387.38" y="91" font-size="11">1,825</text>
+<rect x="170" y="97" width="319.78" height="10" rx="2" fill="#94a6b6"/>
+<text x="497.78" y="106" font-size="11">2,787</text>
+<text x="587" y="91" fill="#08796d" font-weight="700">34.5% fewer tokens</text>
+<text x="587" y="107" fill="#425e74" font-size="12">333 / 325 correct</text>
+<text x="18" y="140" font-weight="600">DeepSeek Flash</text>
+<rect x="170" y="128" width="111.94" height="10" rx="2" fill="#08796d"/>
+<text x="289.94" y="137" font-size="11">975</text>
+<rect x="170" y="143" width="159.56" height="10" rx="2" fill="#94a6b6"/>
+<text x="337.56" y="152" font-size="11">1,390</text>
+<text x="587" y="137" fill="#08796d" font-weight="700">29.8% fewer tokens</text>
+<text x="587" y="153" fill="#425e74" font-size="12">279 / 300 correct</text>
+<text x="18" y="186" font-weight="600">MiniMax M3</text>
+<rect x="170" y="174" width="227.43" height="10" rx="2" fill="#08796d"/>
+<text x="405.43" y="183" font-size="11">1,982</text>
+<rect x="170" y="189" width="338.45" height="10" rx="2" fill="#94a6b6"/>
+<text x="516.45" y="198" font-size="11">2,949</text>
+<text x="587" y="183" fill="#08796d" font-weight="700">32.8% fewer tokens</text>
+<text x="587" y="199" fill="#425e74" font-size="12">234 / 263 correct</text>
+</g>
+</svg>

@@ -41,6 +41,10 @@ jointhd expand lecture.mp4 T01 --pack atlas.json --occurrence 1 --output origina
 
 教学六轮阅读在三种主要读出器上，累计输入较上游多帧流程减少 **48.7%–50.0%**，每种读出器最多有 20 部视频完成配对。Video-MME Long 的 525 道配对题中，GLM‑5.3‑Flash 使用 Atlas16 答对 343 题，Uniform‑32 答对 332 题，费率折算费用低 **32.5%**。不同读出器的正确率与输入取舍见[多模型结果](docs/model-benchmarks.md)。
 
+![三个模型在同一 514 道题上的实测输入](docs/matched-reader-input.svg)
+
+这 514 道共同题上，Atlas16 的输入比 U32 少 **29.8%–34.5%**。独立的 HERBench 时间证据核对中，Atlas16 少传 **25.9% JPEG 字节**，总命中数是 U32 的 **92.6%**。两者共同命中 918 项，占 U32 命中的 **84.1%**。[证据命中定义及明细](docs/model-benchmarks.md#what-the-atlas-observes)
+
 GPT‑6 Luna、GPT‑6.1 Terra 和 GPT‑6.2 Sol 已通过 Codex 视觉宿主实测。也可以给 CLI 配置获准的 GLM、DeepSeek、MiniMax 或 OpenAI 兼容 API 并显式使用 `--answer`。同一视频续读时，保持视频、字幕和采样参数一致以复用索引。
 
 ## 复现与许可

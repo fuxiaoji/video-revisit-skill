@@ -86,7 +86,7 @@ The table gives visual-only receipt intersections. Each row lists its registered
 
 ## Same questions across three readers
 
-These 514 Video-MME Long questions have both arms for all three readers. Corresponding prompts and JPEGs match across providers.
+These 514 Video-MME Long questions have both arms for all three readers. Corresponding prompts and JPEGs match across providers. Paired Atlas16 minus U32 accuracy differences and source-cluster 95% intervals are +1.56 pp [−2.72, 5.94] for GLM Flash, −4.09 pp [−7.80, −0.39] for DeepSeek, and −5.64 pp [−9.73, −1.74] for MiniMax (20,000 resamples of 176 source videos).
 
 | Model | Atlas16 correct | U32 correct | Atlas16 / U32 input tokens | Input saved |
 | --- | ---: | ---: | ---: | ---: |
@@ -95,6 +95,17 @@ These 514 Video-MME Long questions have both arms for all three readers. Corresp
 | MiniMax M3 | 234/514 | 263/514 | 1,982 / 2,949 | 32.8% |
 
 [Frozen arm-level CSV](../benchmarks/data/frozen-public-results.csv) includes mean input, JPEG bytes, matched counts and tariff equivalents where applicable. See [the scoring workflow](../benchmarks/README.md) to replay a public receipt ledger.
+
+## What the atlas observes
+
+The offline HERBench audit contains 1,002 distinct official questions over 16 media clocks from 15 original sources. The 913 annotated questions supply 3,718 windows. A hit requires an actual transmitted observation in the interval. Point annotations use the nearest decoded source frame.
+
+| Window type | U16 hits | Atlas16 hits | U32 hits | Atlas16 only | Both | U32 only |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| All 3,718 | 861 | 1,010 | 1,091 | 92 | 918 | 173 |
+| 453 nonzero windows up to 1 s | 27 | 77 | 99 | 27 | 50 | 49 |
+
+Atlas16 achieves **92.6% as many annotated-window hits as U32** with **25.9% fewer JPEG bytes** on these media. The shared 918 hits account for **84.1% of U32's hits**. In the annotated Flash extension, Atlas16 and U32 hit all annotated windows for 213 and 215 of 355 questions, and both hit every window and gave the correct answer on 132 and 144 questions, respectively. Users can reopen the original frame when a sampled image is too small to identify the action or text.
 
 ## GPT host measurements
 
@@ -106,7 +117,7 @@ The model names below are the logged Codex host labels. Host input includes text
 | GPT-6.1 Terra | 8/12 | 8/12 | 8/12 | 8/12 |
 | GPT-6.2 Sol | 7/12 | 9/12 | 8/12 | 7/12 |
 
-In Sol's 95-question three-arm panel, U16/Balanced/upstream answered **70/68/69 of 95**, at **22,764/23,061/29,174** mean host input tokens. On the five-reader 40-question intersection above, Sol Balanced returned 28 correct, upstream 27, with 20.6% lower mean host input. In a separate six-turn study across four sources, Sol used **484,851** cumulative host input tokens for the compact workflow and **538,578** for upstream. These cohorts partly overlap.
+In Sol's 95-question three-arm panel, U16/Balanced/upstream answered **70/68/69 of 95**, at **22,764/23,061/29,174** mean host input tokens. The 95-question panel covers 49 source videos. On the five-reader 40-question intersection above, Sol Balanced returned 28 correct, upstream 27, with 20.6% lower mean host input. In a separate six-turn study across four sources, Sol used **484,851** cumulative host input tokens for the compact workflow and **538,578** for upstream. These cohorts partly overlap.
 
 | Two-source application demonstration | Video Revisit | U16 | Host input across Video Revisit / U16 |
 | --- | ---: | ---: | ---: |
@@ -114,7 +125,7 @@ In Sol's 95-question three-arm panel, U16/Balanced/upstream answered **70/68/69 
 | GPT-6.1 Terra | 15/20 | 15/20 | 128,182 / 127,553 |
 | GPT-6.2 Sol | 20/20 | 18/20 | 139,077 / 136,578 |
 
-Each application score counts matched reference facts. [Machine-readable host measurements](../benchmarks/data/gpt-host-results.json) retain the individual panels. [Open the recorded Sol comparison](../examples/launch-demos.md#c-compare-video-moments-in-a-gpt-host).
+The three readers returned 36 recorded replies in this two-source demonstration. Each score counts matched reference facts. [Machine-readable host measurements](../benchmarks/data/gpt-host-results.json) retain the individual panels. [Open the recorded Sol comparison](../examples/launch-demos.md#c-compare-video-moments-in-a-gpt-host).
 
 ## Choose a profile
 

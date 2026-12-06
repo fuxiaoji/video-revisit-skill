@@ -4,15 +4,18 @@ Run these commands with an authorized copy of the source under the filename show
 
 ## A. Study a 150-minute course
 
-Ask which function the instructor's manual page describes, then verify the argument in a later `meow` example. MiniMax M3 identified `printf` in the hosted study. It answered `meow(4)` on the detail turn. The installed native read at **6763.000 s** shows `meow(3)`. This contrast is useful when a pasted code screenshot is too small to read. The last command makes no model call. The [turn records](demo-records/long-session.json) report the existing token counts and source references.
+Ask which function the instructor's manual page describes, then verify the argument in a later `meow` example. MiniMax M3 identified `printf` in the hosted study. It answered `meow(4)` on the detail turn. The installed native read at **6763.000 s** shows `meow(3)`. A person checked the original at the supplied time. The installed lookup makes no model call. The [CS50 record](demo-records/cs50-code-readback.json) gives the actual model reply, native PTS and time.
 
 ```sh
-jointhd --samples 96 --notes lecture1.srt study lecture1-360p.mp4 --state cs50.json
+jointhd --samples 96 --notes lecture1.srt lecture-notes lecture1-360p.mp4 --output notes.json
+jointhd --samples 96 --notes lecture1.srt study lecture1-360p.mp4 --state cs50.json --task overview
 jointhd --samples 96 --notes lecture1.srt study lecture1-360p.mp4 --state cs50.json --task find --question "Which C function does the displayed manual describe?"
 jointhd --samples 96 --notes lecture1.srt study lecture1-360p.mp4 --state cs50.json --task evidence --start 6761 --end 6765 --output native.json
 ```
 
 [CS50 Week 1 source and captions](https://cs50.harvard.edu/x/2026/weeks/1/), [course license](https://cs50.harvard.edu/x/license/).
+
+Open the JPEGs and text referenced by notes.json in your vision host. For exact source evidence, use native.json and select the entry whose recorded time is 6763.000 s.
 
 ## B. Find the order of a technical operation
 

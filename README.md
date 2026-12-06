@@ -46,6 +46,10 @@ Use an authorized local MP4 or direct media URL. Keep the same video, notes, cac
 
 Six-turn reading used **48.7–50.0% fewer cumulative input tokens** than upstream multiframe packing across the three primary readers in the instructional study. Fully paired sessions included up to 20 sources per reader. On 525 paired Video-MME Long questions, GLM‑5.3‑Flash answered 343 correctly with Atlas16 versus 332 with Uniform‑32, at **32.5% lower tariff-equivalent cost**. Other readers made different quality–input trade-offs. [Matched results, units and raw denominators](docs/model-benchmarks.md)
 
+![Measured Atlas16 and U32 input across three readers on the same 514 questions](docs/matched-reader-input.svg)
+
+Across those 514 questions, Atlas16 used **29.8–34.5% fewer input tokens** than U32. On a separate HERBench evidence audit it achieved **92.6% as many annotated-window hits** with **25.9% fewer JPEG bytes**. The two methods shared 918 hits, or **84.1% of the windows U32 hit**. [Evidence counts and definition](docs/model-benchmarks.md#what-the-atlas-observes)
+
 ## Supported readers
 
 Use a GPT host through its normal image tools. GPT‑6 Luna, GPT‑6.1 Terra and GPT‑6.2 Sol are recorded host labels. For an authorized image API, `--answer` supports [GLM, DeepSeek, MiniMax and OpenAI-compatible endpoints](docs/model-benchmarks.md#choose-a-profile). Atlas16 is a useful starting point for a wide overview with extra temporal samples. Use Balanced for a text-assisted trace or `inspect` when local resolution matters.

@@ -1,0 +1,16 @@
+{
+  "source": "https://cs50.harvard.edu/x/2026/weeks/1/",
+  "video_minutes": 150.29652777777775,
+  "model": "MiniMax M3",
+  "recorded_request": "Read the integer argument in the call to meow inside main.",
+  "recorded_reply": "The call to `meow` uses the integer argument `4`.",
+  "original_readback": {
+    "pts": 83103744,
+    "seconds": 6763.0,
+    "width": 640,
+    "height": 360
+  },
+  "observed_code": "meow(3)",
+  "verification": "direct human inspection at the supplied source time",
+  "new_model_calls_on_readback": 0
+}
