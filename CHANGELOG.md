@@ -1,5 +1,11 @@
 # Release notes
 
+## 1.0.0
+
+- Ship Atlas16, original-frame expansion, Lecture Notes, Find Evidence, and Study Session through the standalone CLI and agent skill.
+- Include five reproducible demonstrations, on-disk evidence reuse, and the public benchmark runner and offline scoring workflow.
+- Validate the Windows wheel from a clean Python 3.10 environment with the declared dependencies.
+
 ## 1.0.0rc4
 
 - Group the three visual benchmark arms at each available source.

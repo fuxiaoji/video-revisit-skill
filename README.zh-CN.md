@@ -2,7 +2,9 @@
 
 用真实视觉字典和时间轨迹浏览、搜索与回看长视频，已实测 150 分钟完整课程。支持现有视觉 Agent 直接读取本地证据，也可另配 DeepSeek、MiniMax、GLM 或 OpenAI 兼容接口。
 
-GLM-5.3-Flash 在 HERBench 的 126 道同题对照中，Atlas16 与均匀 32 帧各答对 55 题，Atlas16 输入少 **33.6%**。Video-MME Long 首批已完成的 221 道 Flash 三臂共同题中，Atlas16 答对 148 题，U16 答对 134 题，U32 答对 141 题。[按模型的结果与复算](docs/model-benchmarks.md#atlas16-on-the-frozen-herbench-panel)
+<!-- public-results-snapshot -->
+**Video-MME Long** 的 GLM-5.3-Flash 三臂共同题中，Atlas16 答对 **195/297**，U16 答对 177/297，U32 答对 180/297。Atlas16 较 U32 少用 **32.4%** 的费率折算费用。HERBench 的两种配置均为 55/126，Atlas16 输入少 33.6%。[按模型的结果与复算](docs/model-benchmarks.md#video-mme-long-progress)
+<!-- /public-results-snapshot -->
 
 ```sh
 python -m pip install .

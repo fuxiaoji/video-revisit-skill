@@ -14,7 +14,9 @@ jointhd expand lecture.mp4 T01 --pack atlas.json --occurrence 1
 
 On the 20-video instructional panel, the MiniMax M3 run used **50.0% less cumulative input** than the upstream multiframe baseline and **6.8% more** than uniform 16 frames. Both baselines had the same source tools. [Application measurements and replay](benchmarks/final-application.md).
 
-On 126 matched HERBench questions with GLM-5.3-Flash, Atlas16 and U32 both answered 55 correctly. Atlas16 used **33.6% fewer input tokens** than U32. The 150-minute CS50 example demonstrates how an extra observation at T13 opens the original frame at 6951.208 seconds. [Public benchmark results](docs/model-benchmarks.md#atlas16-on-the-frozen-herbench-panel) · [CS50 walkthrough](examples/APPLICATIONS.md#complete-programming-lecture).
+<!-- public-results-snapshot -->
+**Video-MME Long** · GLM-5.3-Flash answered **195/297** with Atlas16 (177/297 with U16 and 180/297 with U32), at **32.4% less tariff-equivalent cost** than U32. Atlas16 and U32 tied on HERBench Flash at 55/126, with 33.6% fewer input tokens from Atlas16. [Matched results and replay](docs/model-benchmarks.md#video-mme-long-progress).
+<!-- /public-results-snapshot -->
 
 ### Read, search, and return evidence
 

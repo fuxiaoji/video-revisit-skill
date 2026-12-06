@@ -39,13 +39,14 @@ The strict GLM-5.4 counts were 56, 55, 53 and 64 in the same arm order. The revi
 
 ## Video-MME Long progress
 
-The first frozen batch registers 300 of the 900 official Long questions. All 300 have verified local originals. Scores below use the revised parser and describe the received intersections.
+The initial batch registers 300 of 900 official Long questions. These observed intersections use the same receipt snapshot as the paper.
 
 | Reader and arms | Paired | U16 | Atlas16 | U32 | Full upstream |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| GLM-5.3-Flash, core | 221 | 134 | 148 | 141 | — |
-| GLM-5.4, core | 223 | 149 | 139 | 131 | — |
-| GLM-5.3-Flash, all four | 56 | 36 | 35 | 37 | 35 |
-| GLM-5.4, all four | 57 | 41 | 36 | 36 | 40 |
+| GLM-5.3-Flash, first 300 core | 290 | 173 | 191 | 177 | — |
+| GLM-5.3-Flash, all received Long core | 297 | 177 | 195 | 180 | — |
+| GLM-5.3-Flash, first 300 four-arm | 56 | 36 | 35 | 37 | 35 |
+| GLM-5.4, first 300 core | 223 | 149 | 139 | 131 | — |
+| GLM-5.4, first 300 four-arm | 57 | 41 | 36 | 36 | 40 |
 
-The strict GLM-5.4 four-arm scores were 39, 34, 36 and 37. The Flash four-arm scores were unchanged. The received Flash counts are 225, 221, 225 and 56 per arm. See the [public benchmark guide](../benchmarks/README.md#official-public-benchmarks) for offline replay.
+Flash first-300 received counts for U16, Atlas16 and U32 are 297, 294, 297. See the [public benchmark guide](../benchmarks/README.md#official-public-benchmarks) for offline replay.
