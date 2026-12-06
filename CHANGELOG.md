@@ -1,5 +1,11 @@
 # Release notes
 
+## 1.0.0rc4
+
+- Group the three visual benchmark arms at each available source.
+- Preserve duplicate protection when a historical cash reserve is reconciled.
+- Add a 150-minute course walkthrough from Atlas16 to its original frame.
+
 ## 1.0.0rc3
 
 - Use the same multiple-choice parser in the installed and source benchmark commands.

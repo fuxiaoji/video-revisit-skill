@@ -1,6 +1,7 @@
 include CHANGELOG.md
 include LICENSE
 include README.zh-CN.md
+include README_zh.md
 recursive-include benchmarks *.md *.py *.csv *.json
 recursive-include docs *.md *.svg
 recursive-include examples *.md *.json

@@ -2,17 +2,19 @@
 
 Browse, search, and revisit complete videos tested up to **150 minutes**. Keep the source local, give your existing vision agent a compact evidence pack, and open an original-resolution frame when you need to check a detail. The CLI supports host-only use and optional DeepSeek, MiniMax, GLM, and OpenAI-compatible endpoints.
 
+[简体中文](README_zh.md) · [Five real demonstrations](examples/APPLICATIONS.md) · [Public results and replay](docs/model-benchmarks.md)
+
 ![A full video feeds a visual dictionary, a timeline, and source readback](docs/flow.svg)
 
 ```sh
 python -m pip install .
-jointhd --notes lecture.srt lecture-notes lecture.mp4
-jointhd inspect lecture.mp4 --start 01:52:41 --end 01:52:45
+jointhd overview lecture.mp4 --profile atlas16 --output atlas.json
+jointhd expand lecture.mp4 T01 --pack atlas.json --occurrence 1
 ```
 
 On the 20-video instructional panel, the MiniMax M3 run used **50.0% less cumulative input** than the upstream multiframe baseline and **6.8% more** than uniform 16 frames. Both baselines had the same source tools. [Application measurements and replay](benchmarks/final-application.md).
 
-On 126 matched HERBench questions with GLM-5.3-Flash, Atlas16 and U32 both answered 55 correctly. Atlas16 used **33.6% fewer input tokens** than U32. On the partially completed Video-MME Long run, Flash scored 148/221 with Atlas16, 134/221 with U16, and 141/221 with U32 on the same three-arm intersection. [Public benchmark results by model](docs/model-benchmarks.md#atlas16-on-the-frozen-herbench-panel).
+On 126 matched HERBench questions with GLM-5.3-Flash, Atlas16 and U32 both answered 55 correctly. Atlas16 used **33.6% fewer input tokens** than U32. The 150-minute CS50 example demonstrates how an extra observation at T13 opens the original frame at 6951.208 seconds. [Public benchmark results](docs/model-benchmarks.md#atlas16-on-the-frozen-herbench-panel) · [CS50 walkthrough](examples/APPLICATIONS.md#complete-programming-lecture).
 
 ### Read, search, and return evidence
 

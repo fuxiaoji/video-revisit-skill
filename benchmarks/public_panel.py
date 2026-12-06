@@ -154,7 +154,7 @@ def reserve_cost(model, payload, rates=PRICES):
 
 
 class Ledger:
-    def __init__(self, root, limit, per_model=1, rates=PRICES):
+    def __init__(self, root, limit, per_model=1, rates=PRICES, reconciled=()):
         self.root = root
         self.lock = Lock()
         self.packet_lock = Lock()
@@ -163,6 +163,7 @@ class Ledger:
         self.model_slots = {model:BoundedSemaphore(per_model) for model in rates}
         self.settled = 0.
         self.holds = {}
+        self.reconciled = frozenset(reconciled)
         self.blocked_models = set()
         self.transient_failures = 0
         self.stopped = False
@@ -170,14 +171,14 @@ class Ledger:
             row = read_json(path)
             if row['charged_cny'] is not None:
                 self.settled += row['charged_cny']
-            else:
+            elif path.stem not in self.reconciled:
                 self.holds[path.stem] = row['reserve_cny']
 
     def claim(self, key, model, hold):
         with self.lock:
             if self.stopped or model in self.blocked_models:
                 return False
-            if key in self.holds or self.settled + sum(self.holds.values()) + hold > self.limit + 1e-10:
+            if key in self.holds or key in self.reconciled or self.settled + sum(self.holds.values()) + hold > self.limit + 1e-10:
                 return False
             write_json(self.root/'charges'/f'{key}.json',{'model':model,'reserve_cny':hold,'charged_cny':None})
             self.holds[key] = hold
@@ -289,6 +290,8 @@ def main(argv=None):
     p.add_argument('--per-model',type=int,choices=(1,2),default=1,
                    help='Maximum concurrent standard requests for the same model')
     p.add_argument('--budget-cny',type=float)
+    p.add_argument('--cash-reconciliation',type=Path,
+                   help='JSON audit of previously held keys settled at zero cash. Keys still cannot be submitted again.')
     p.add_argument('--wait-for-media-seconds',type=int,default=0,
                    help='Seconds to wait for new verified media after processing the available roster')
     p.add_argument('--key-stdin',action='store_true',help='Read a standard inference key without writing it to a file')
@@ -325,11 +328,24 @@ def main(argv=None):
               and (not args.dataset or q['dataset']==args.dataset)
               and (not args.split or q['official_split']==args.split)
               and (not args.duration_group or q['duration_group']==args.duration_group)]
+    if args.cohort=='all':
+        roster.sort(key=lambda q:q['cohort']!='long-first300')
     if args.limit:
         roster = roster[:args.limit]
     if not roster or {q.get('protocol') for q in roster} != {PROTOCOL}:
         p.error('Cohort must contain the frozen visual protocol')
-    ledger = Ledger(run,args.budget_cny or 0.,args.per_model,rates)
+    reconciled = []
+    if args.cash_reconciliation:
+        reconciled = read_json(args.cash_reconciliation).get('zero_cash_closed_keys',[])
+        if not isinstance(reconciled,list) or not reconciled:
+            p.error('Cash reconciliation must contain zero_cash_closed_keys')
+        for key in reconciled:
+            if not isinstance(key,str) or not re.fullmatch('[0-9a-f]{64}',key):
+                p.error('Cash reconciliation requires existing SHA-256 request keys')
+            charge = run/'charges'/f'{key}.json'
+            if not charge.is_file() or read_json(charge)['charged_cny'] is not None:
+                p.error('Cash reconciliation keys must identify unresolved records in this run')
+    ledger = Ledger(run,args.budget_cny or 0.,args.per_model,rates,reconciled)
     planned = {(q['dataset'],q['official_split'],q['question_id']) for q in roster}
     stop_file = run/'pause-requested'
 
@@ -376,7 +392,7 @@ def main(argv=None):
                     grouped[q['video']].append(q)
                     seen.add(ident)
             if grouped:
-                for group in (('uniform16','atlas16'),('uniform32',),('upstream',)):
+                for group in (('uniform16','atlas16','uniform32'),('upstream',)):
                     materials = [arm for arm in group if arm in args.arms]
                     if materials:
                         pending = run_pass(pool,pending,grouped,materials)
@@ -386,6 +402,8 @@ def main(argv=None):
             sleep(5)
             roster = [q for q in read_json(args.manifest)
                       if (q['dataset'],q['official_split'],q['question_id']) in planned]
+            if args.cohort=='all':
+                roster.sort(key=lambda q:q['cohort']!='long-first300')
         for task in pending:
             task.result()
     print(json.dumps({'charged_cny':ledger.settled,'unconfirmed_reserved_cny':sum(ledger.holds.values()),

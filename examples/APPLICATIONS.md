@@ -64,3 +64,10 @@ jointhd --notes lecture1.srt study lecture1-360p.mp4 --state cs50-study.json --t
 
 The lab's matched MiniMax reading of the same source answered the manual question with `printf`. It misread the argument to `meow` as 4. The original frame at 6763.000 seconds shows `meow(3)`. The same-index local run took 1.57 seconds for the first pack and 0.18 seconds for native evidence. The installed command can be used inside a visual host by opening the output images in order. Append `--answer` on model-assisted turns to record usage from an independently configured provider. The six-turn hosted comparison and the local commands use different follow-up packet layouts.
 
+The published evidence map additionally records Atlas16 cell T13 at **6951.208 s** (PTS 85,416,448). Use the saved pack and the same source to open the original observation. The returned image file appears in `evidence[].original`. A local expansion makes zero API calls.
+
+```sh
+jointhd --samples 96 overview lecture1-360p.mp4 --profile atlas16 --output atlas.json
+jointhd --samples 96 expand lecture1-360p.mp4 T13 --pack atlas.json --occurrence 1 --output t13.json
+```
+

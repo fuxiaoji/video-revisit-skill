@@ -20,6 +20,13 @@ def test_budget_reserves_survive_a_restart(tmp_path):
     assert Ledger(tmp_path,1.).claim('second','glm-5.4',.7)
 
 
+def test_cash_reconciliation_preserves_duplicate_protection(tmp_path):
+    assert Ledger(tmp_path,1.).claim('previous','glm-5.4',.8)
+    ledger = Ledger(tmp_path,1.,reconciled=['previous'])
+    assert not ledger.claim('previous','glm-5.4',.1)
+    assert ledger.claim('fresh','glm-5.4',.8)
+
+
 def test_ambiguous_transport_trips_the_stop_and_preserves_holds(tmp_path):
     ledger = Ledger(tmp_path,1.)
     assert ledger.claim('not-written','glm-5.4',.1)
